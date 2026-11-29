@@ -1,4 +1,4 @@
-/* boxvector UI theme: calm light, top navigation, no desktop-window chrome. Loaded after app.css. */
+/* boxvector UI theme: calm light, left sidebar navigation, no desktop-window chrome. Loaded after app.css. */
 :root{--ac:#4b57c6;--ink:#1d1d1f;--mu:#6e6e73;--ln:#e6e6ea;--ln2:#f0f0f3;--bg2:#f6f6f8}
 body{font:13.5px/1.45 Inter,-apple-system,"Segoe UI",system-ui,sans-serif;background:#fff;color:var(--ink)}
 body.app{background:#fff}
@@ -133,3 +133,30 @@ header.top,.strip,.ft{padding-left:24px;padding-right:24px}
 .ift td.fl{font-size:0;color:transparent;text-align:center}
 .ift td.fl:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#1f8a4c;vertical-align:middle}
 .ift tr.dis td.fl:before{background:#b8b8c0}
+
+/* left sidebar layout (replaces the top bar) */
+body.app{display:block;overflow:hidden}
+.shell{display:flex;height:100vh}
+.side{width:176px;flex:none;display:flex;flex-direction:column;gap:14px;padding:14px 10px;border-right:1px solid var(--ln);background:#fbfbfc;position:relative}
+.side .brand2{padding:2px 8px;margin:0 0 4px}
+.side .menu{display:flex;flex-direction:column;gap:2px;padding:0;background:none;border:0;width:auto;overflow:visible;flex:1}
+.side .menu a{display:flex;align-items:center;height:32px;padding:0 10px;border-radius:7px;color:var(--mu);font-size:13px;border-left:0}
+.side .menu a:hover{background:var(--bg2);color:var(--ink)}
+.side .menu a.on{background:#eceef9;color:var(--ac);font-weight:500}
+.side .acct2{margin:0;position:relative}
+.side .acct2 summary{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border:1px solid var(--ln);border-radius:8px;background:#fff}
+.side .acct2 summary:after{content:"▴"}
+.side .acct2 .am{left:0;right:0;top:auto;bottom:40px;min-width:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh}
+.col .desk{flex:1;min-height:0;overflow:auto}
+.col .strip{padding-left:24px}
+@media(max-width:760px){.shell{flex-direction:column;height:auto}.side{width:auto;flex-direction:row;align-items:center;overflow:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px 10px}.side .menu{flex-direction:row;flex:none}.side .acct2 .am{bottom:auto;top:38px;left:auto;right:0;min-width:170px}body.app{overflow:auto}.col{height:auto}}
+/* sidebar polish */
+.side{padding:0 10px 12px;gap:10px}
+.side .brand2{height:32px;margin:0 -10px;padding:0 18px;border-bottom:1px solid var(--ln2);align-items:center;width:auto}
+.side .menu{margin-top:2px}
+.side .acct2 summary{margin:0}
+.col .strip{height:32px}
+@media(max-width:760px){.side .brand2{height:auto;margin:0;border:0;padding:0 8px}.strip{overflow-x:auto;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}}
+.side .menu{width:auto;align-self:stretch}
+.side .menu a{margin:0}
