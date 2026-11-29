@@ -1,0 +1,23 @@
+{{define "body"}}{{with .Data}}<div data-dir="{{.Dir}}" hidden></div>{{$dir := .Dir}}
+<div class="bar"><h2>Filter wizard</h2><span class="s">→ {{$dir}} policy</span></div>
+<p class="w s">Fields follow a RouterOS route filter. Every filled field becomes one rule and its BIRD is shown below the field; blank fields are ignored. Rules stack: several filled Matchers are ANDed into one line, and each line still sits on top of the global bogon, RPKI{{if eq $dir "import"}} and IRR{{end}} filters, so nothing here can accept a route those reject.</p>
+<div class="wz">
+<div class="wzt">
+{{range .Tabs}}<button type="button" data-t="{{.ID}}">{{.Title}}</button>{{end}}</div>
+{{range .Tabs}}<div class="wzp" data-p="{{.ID}}"{{if ne .ID "match"}} hidden{{end}}>
+{{range .Fields}}<div class="wf" data-key="{{.Key}}" data-rule="{{wzraw .Rule}}">
+  <label>{{.Label}}{{if .Hint}}<small>{{.Hint}}</small>{{end}}<input class="wv" value="{{.Pre}}" placeholder="{{.Ph}}" autocomplete="off" spellcheck="false"></label>
+  <code class="wr" hidden></code><code class="wb" hidden></code>
+</div>{{end}}
+</div>{{end}}
+</div>
+<div class="w out2" style="grid-column:1/-1">
+<h3>Rule lines <span class="s">· pasted into the peer as {{$dir}} rules</span></h3>
+<textarea id="wzr" rows="5" spellcheck="false" autocomplete="off" readonly></textarea>
+<h3>Compiled BIRD <span class="s">· BIRD 2 and 3</span></h3>
+<pre id="wzb" class="out">(no rules yet)</pre>
+<p id="wze" class="err" hidden></p>
+</div>
+<div class="w act"><button type="button" id="wzu">Use these rules</button><button type="button" id="wzc">Copy rules</button><a class="btn" href="/peers/wizard?dir={{if eq $dir "import"}}export{{else}}import{{end}}">Switch to {{if eq $dir "import"}}export{{else}}import{{end}}</a><a class="btn" href="/peers/new">Back to Add peer</a></div>
+<script src="/static/filterwiz.js" defer></script>
+{{end}}{{end}}

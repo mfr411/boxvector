@@ -3,8 +3,11 @@ package web
 import (
 	"fmt"
 	"net/netip"
+	"os"
+	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // Policy rules: a small line-based language compiled to BIRD (valid for BIRD 2 and 3), so a peer
@@ -15,7 +18,8 @@ import (
 //	med N | prepend N | add-community A:B | add-large-community A:B:C  [when <cond>]
 //
 // <cond> = [not] term (and|or [not] term)...   (and/or cannot be mixed on one line)
-// terms: origin, first-as, path-contains, path-len, path, prefix, community, large-community, ipv4, ipv6
+// terms: origin, first-as, path-contains, path-len, path, prefix, prefix-len, src, protocol, distance,
+// scope, scope-max, preference, med, tag, community, large-community, route-target, site-of-origin, ipv4, ipv6
 // Rules never "accept" outright, so the later RPKI/bogon/IRR filters still apply.
 
 type polDir int
@@ -222,6 +226,112 @@ func parseTerm(t []string) (string, error) {
 			l = append(l, fmt.Sprintf("(%d,%d,%d) ~ bgp_large_community", n[0], n[1], n[2]))
 		}
 		e = "(" + strings.Join(l, " || ") + ")"
+	case "prefix-len", "len":
+		if len(v) != 2 {
+			return "", fmt.Errorf("use: prefix-len <|<=|>|>=|= N")
+		}
+		op := map[string]string{"<": "<", "<=": "<=", ">": ">", ">=": ">=", "=": "=", "==": "=", "!=": "!="}[v[0]]
+		n, er := strconv.Atoi(v[1])
+		if op == "" || er != nil || n < 0 || n > 128 {
+			return "", fmt.Errorf("use: prefix-len <|<=|>|>=|= N (N 0-128)")
+		}
+		e = fmt.Sprintf("net.len %s %d", op, n)
+	case "protocol", "proto":
+		if len(v) != 1 {
+			return "", fmt.Errorf("protocol: bird, static, bgp")
+		}
+		switch w := strings.ToLower(v[0]); w {
+		case "bird", "static", "bgp":
+			e = fmt.Sprintf("source = RTS_%s", strings.ToUpper(w))
+		default:
+			return "", fmt.Errorf("%q is not a protocol (bird, static, bgp)", v[0])
+		}
+	case "distance", "dist":
+		if len(v) != 1 {
+			return "", fmt.Errorf("distance needs a number\n")
+		}
+		if _, er := strconv.ParseUint(v[0], 10, 8); er != nil {
+			return "", fmt.Errorf("distance needs a number 0-255")
+		} else {
+			e = "true"
+		}
+	case "scope":
+		if len(v) != 1 {
+			return "", fmt.Errorf("scope needs a number 0-255")
+		}
+		if _, er := strconv.ParseUint(v[0], 10, 8); er != nil {
+			return "", fmt.Errorf("scope needs a number 0-255")
+		} else {
+			e = "true"
+		}
+	case "scope-max":
+		if len(v) != 1 {
+			return "", fmt.Errorf("scope-max needs a number 0-65535")
+		}
+		if _, er := strconv.ParseUint(v[0], 10, 16); er != nil {
+			return "", fmt.Errorf("scope-max needs a number 0-65535")
+		} else {
+			e = "true"
+		}
+	case "preference", "pref":
+		if len(v) != 1 {
+			return "", fmt.Errorf("preference needs a number 0-65535")
+		}
+		if n, er := strconv.ParseUint(v[0], 10, 16); er != nil {
+			return "", fmt.Errorf("preference needs a number 0-65535")
+		} else {
+			e = fmt.Sprintf("preference = %d", n)
+		}
+	case "med":
+		if len(v) != 1 {
+			return "", fmt.Errorf("med needs a number")
+		}
+		if n, er := strconv.ParseUint(v[0], 10, 32); er != nil {
+			return "", fmt.Errorf("med needs a number 0-4294967295")
+		} else {
+			e = fmt.Sprintf("bgp_med = %d", n)
+		}
+	case "tag":
+		if len(v) != 1 {
+			return "", fmt.Errorf("tag needs a number")
+		}
+		if _, er := strconv.ParseUint(v[0], 10, 32); er != nil {
+			return "", fmt.Errorf("tag needs a number 0-4294967295")
+		} else {
+			e = "true"
+		}
+	case "route-target", "rt":
+		if len(v) == 0 {
+			return "", fmt.Errorf("route target ASN:number expected")
+		}
+		var l []string
+		for _, c := range v {
+			a, b, ok := strings.Cut(c, ":")
+			x, e1 := parseASN(a)
+			y, e2 := strconv.ParseUint(b, 10, 32)
+			if !ok || e1 != nil || e2 != nil {
+				return "", fmt.Errorf("%q is not a route target (AS:number)", c)
+			}
+			l = append(l, fmt.Sprintf("(%d,%d) ~ bgp_ext_community", x, y))
+		}
+		e = "(" + strings.Join(l, " || ") + ")"
+	case "site-of-origin", "soo":
+		if len(v) == 0 {
+			return "", fmt.Errorf("site of origin ASN:number expected")
+		}
+		var l []string
+		for _, c := range v {
+			a, b, ok := strings.Cut(c, ":")
+			x, e1 := parseASN(a)
+			y, e2 := strconv.ParseUint(b, 10, 32)
+			if !ok || e1 != nil || e2 != nil {
+				return "", fmt.Errorf("%q is not a site of origin (AS:number)", c)
+			}
+			l = append(l, fmt.Sprintf("(%d,%d) ~ bgp_ext_community", x, y))
+		}
+		e = "(" + strings.Join(l, " || ") + ")"
+	case "src":
+		e, err = parsePrefixes(v)
 	case "ipv4", "v4":
 		e = "net.type = NET_IP4"
 	case "ipv6", "v6":
@@ -335,11 +445,52 @@ func compileRule(line string, dir polDir) (string, error) {
 		}
 		// Import: repeat the neighbor's own AS so enforce_first_as() (which runs after this block) still passes.
 		// Export: prepend our ASN.
-		unit := "bgp_path.prepend(ASN);"
-		if dir == polImport {
-			unit = "bgp_path.prepend(bgp_path.first);"
-		}
+		unit := "bgp_path.prepend(" + localAS() + ");"
 		act = strings.TrimSpace(strings.Repeat(unit+" ", n))
+	case "weight":
+		a, err := one()
+		n, e2 := strconv.ParseUint(a, 10, 16)
+		if err != nil || e2 != nil {
+			return "", fmt.Errorf("weight needs a number 0-65535")
+		}
+		act = fmt.Sprintf("weight = %d;", n)
+	case "local-pref", "localpref":
+		a, err := one()
+		n, e2 := strconv.ParseUint(a, 10, 32)
+		if err != nil || e2 != nil {
+			return "", fmt.Errorf("local-pref needs a number 0-4294967295")
+		}
+		act = fmt.Sprintf("bgp_local_pref = %d;", n)
+	case "distance", "dist":
+		a, err := one()
+		n, e2 := strconv.ParseUint(a, 10, 8)
+		if err != nil || e2 != nil {
+			return "", fmt.Errorf("distance needs a number 0-255")
+		}
+		act = fmt.Sprintf("preference = %d;", n)
+	case "tag":
+		a, err := one()
+		n, e2 := strconv.ParseUint(a, 10, 32)
+		if err != nil || e2 != nil {
+			return "", fmt.Errorf("tag needs a number 0-4294967295")
+		}
+		act = fmt.Sprintf("preference = %d;", n)
+	case "prepend-path":
+		if len(args) == 0 {
+			return "", fmt.Errorf("prepend-path needs at least one ASN")
+		}
+		var l []string
+		for _, a := range args {
+			n, e2 := parseASN(a)
+			if e2 != nil {
+				return "", e2
+			}
+			l = append(l, strconv.FormatUint(uint64(n), 10))
+		}
+		act = "bgp_path.prepend(" + localAS() + ");"
+		for range l[1:] {
+			act += " bgp_path.prepend(" + l[0] + ");"
+		}
 	case "add-community":
 		a, err := one()
 		x, y, ok := strings.Cut(a, ":")
@@ -363,7 +514,7 @@ func compileRule(line string, dir polDir) (string, error) {
 		}
 		act = fmt.Sprintf("bgp_large_community.add((%d,%d,%d));", n[0], n[1], n[2])
 	default:
-		return "", fmt.Errorf("unknown rule %q (only, reject, med, prepend, add-community, add-large-community)", toks[0])
+		return "", fmt.Errorf("unknown rule %q (only, reject, med, prepend, prepend-path, weight, local-pref, distance, tag, add-community, add-large-community)", toks[0])
 	}
 	if cond == "" {
 		return act, nil
@@ -427,4 +578,25 @@ func parsePolicyValue(v string) (rules, raw string) {
 		}
 	}
 	return strings.Join(r, "\n"), strings.TrimSpace(strings.Join(c, "\n"))
+}
+
+// localAS is the first own AS; prepend needs a literal, bgp_path.first is a set.
+var (
+	asOnce sync.Once
+	asVal  string
+	wzCfg  = "/etc/boxvector.yml" // set by Serve
+)
+
+func localAS() string {
+	asOnce.Do(func() {
+		asVal = "0"
+		b, err := os.ReadFile(wzCfg)
+		if err != nil {
+			return
+		}
+		if m := regexp.MustCompile(`(?m)^asn:\s*(\d+)`).FindStringSubmatch(string(b)); m != nil {
+			asVal = m[1]
+		}
+	})
+	return asVal
 }

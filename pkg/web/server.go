@@ -83,6 +83,9 @@ func (s *server) router() routerInfo {
 
 // Serve runs the web UI until the listener fails.
 func Serve(opt Options) error {
+	if opt.ConfigFile != "" {
+		wzCfg = opt.ConfigFile
+	}
 	if err := os.MkdirAll(opt.StateDir, 0o700); err != nil {
 		return err
 	}
@@ -121,9 +124,10 @@ func Serve(opt Options) error {
 			}
 			return s
 		},
-		"ago":  func(t time.Time) string { return t.Format("02 Jan 15:04:05") },
-		"op":   func(b byte) string { return string(b) },
-		"list": func(v ...string) []string { return v },
+		"ago":   func(t time.Time) string { return t.Format("02 Jan 15:04:05") },
+		"op":    func(b byte) string { return string(b) },
+		"list":  func(v ...string) []string { return v },
+		"wzraw": wzRaw,
 		"snapt": func(n string) string {
 			if tm, err := time.ParseInLocation("20060102-150405", n[:15], time.Local); err == nil && len(n) >= 15 {
 				return tm.Format("02 Jan 15:04:05")
@@ -131,7 +135,7 @@ func Serve(opt Options) error {
 			return n
 		},
 	}
-	for _, p := range []string{"login", "peers", "peer_new", "peer_delete", "peer_toggle", "peer_rename", "peer_comment", "route_new", "templates", "addresses", "route_act", "route_comment", "config", "review", "routes", "logs", "interfaces", "vpp", "terminal", "kroute", "ifedit", "traffic", "account"} {
+	for _, p := range []string{"login", "peers", "peer_new", "peer_delete", "peer_toggle", "peer_rename", "filterwiz", "peer_comment", "route_new", "templates", "addresses", "route_act", "route_comment", "config", "review", "routes", "logs", "interfaces", "vpp", "terminal", "kroute", "ifedit", "traffic", "account"} {
 		s.tpl[p] = template.Must(template.New("").Funcs(funcs).ParseFS(assets, "templates/layout.html", "templates/"+p+".html"))
 	}
 
@@ -167,6 +171,8 @@ func Serve(opt Options) error {
 	mux.HandleFunc("GET /api/traffic", s.authed(s.trafficAPI))
 	mux.HandleFunc("GET /api/peers", s.authed(s.peersAPI))
 	mux.HandleFunc("GET /api/status", s.authed(s.statusAPI))
+	mux.HandleFunc("GET /peers/wizard", s.authed(s.filterWizPage))
+	mux.HandleFunc("POST /peers/wizard", s.authed(s.filterWizCompile))
 	mux.HandleFunc("GET /peers/new", s.authed(s.peerNewPage))
 	mux.HandleFunc("POST /peers/new", s.authed(s.peerNewPost))
 	mux.HandleFunc("GET /config", s.authed(s.configPage))
@@ -490,7 +496,21 @@ func peerFormData(f map[string]string, errMsg string) map[string]any {
 var reName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ._\-]{0,63}$`)
 
 func (s *server) peerNewPage(w http.ResponseWriter, r *http.Request, sess *session) {
-	s.render(w, "peer_new", ctxPage{Title: "Add peer", Nav: "peers", User: sess.user, CSRF: sess.csrf, Data: peerFormData(nil, "")})
+	f := map[string]string{}
+	// Coming from the filter wizard: prefill the policy and the identity it was built for.
+	if v := strings.TrimSpace(r.URL.Query().Get("imp_rules")); v != "" {
+		f["imp_rules"] = v
+	}
+	for _, k := range []string{"asn", "name"} {
+		if v := strings.TrimSpace(r.URL.Query().Get(k)); v != "" {
+			f[k] = v
+		}
+	}
+	d := peerFormData(f, "")
+	if f["imp_rules"] != "" {
+		d["FromWizard"] = true
+	}
+	s.render(w, "peer_new", ctxPage{Title: "Add peer", Nav: "peers", User: sess.user, CSRF: sess.csrf, Data: d})
 }
 
 func formFromRequest(r *http.Request) map[string]string {

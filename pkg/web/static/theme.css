@@ -209,3 +209,24 @@ body.app{display:block;overflow:hidden}
 .ifcard .ifg{grid-template-columns:96px 1fr;gap:3px 8px}.ifcard:last-child .ifg{grid-template-columns:150px 1fr 150px 1fr}
 .ifcard .v{font-size:12px}
 .ifcards{grid-template-columns:5fr 6fr}.ifcard:nth-child(2) .ifg{grid-template-columns:40px 1fr}.ifcard:nth-child(2) .v{word-break:normal;overflow-wrap:anywhere;font-size:11.5px}
+.wz{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.wzt{grid-column:1/-1;display:flex;gap:4px;border-bottom:1px solid var(--ln,rgba(0,0,0,.08));padding-bottom:0}
+.wzt button{background:none;border:0;border-bottom:2px solid transparent;padding:7px 12px;font:inherit;color:var(--mu);cursor:pointer}
+.wzt button.on{color:inherit;border-bottom-color:currentColor}
+.wzp{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+.wz{padding-bottom:6px}
+.wf{padding-bottom:2px}
+.wf .wr,.wf .wb{font-family:Consolas,"DejaVu Sans Mono",monospace}
+.wf .wr{color:var(--mu);font-size:11px}
+.wf .wb{font-size:11px;background:rgba(0,0,0,.03);border-left:2px solid rgba(0,0,0,.12);padding:1px 6px;border-radius:3px;overflow-wrap:anywhere}
+.wf{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wf label{display:flex;flex-direction:column;gap:1px;font-size:12.5px;min-width:0}
+.wf label small{color:var(--mu);font-size:11px}
+.wf input{border:1px solid var(--ln,rgba(0,0,0,.12));border-radius:5px;padding:5px 8px;font:12.5px Consolas,"DejaVu Sans Mono",monospace;width:100%;box-sizing:border-box}
+.wf input:focus{outline:none;border-color:currentColor}
+.wf .wr,.wf .wb{font:11px Consolas,"DejaVu Sans Mono",monospace;color:var(--mu);overflow-wrap:anywhere}
+.wf .wb{color:inherit;opacity:.75}
+.out2{grid-column:1/-1}
+.out2 textarea{width:100%;box-sizing:border-box;font:12px Consolas,"DejaVu Sans Mono",monospace;border:1px solid var(--ln,rgba(0,0,0,.12));border-radius:5px;padding:8px;resize:vertical}
+.out2 h3{margin:12px 0 4px;font-size:13px;font-weight:500}
+.out2 h3 .s{font-weight:400}

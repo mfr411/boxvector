@@ -15,8 +15,8 @@ func TestCompileRule(t *testing.T) {
 		{"reject path-len > 8", "if ((bgp_path.len > 8)) then reject;", polImport},
 		{"suppress community 65000:666", "(65000,666) ~ bgp_community", polExport},
 		{"med 50 when community 65000:100", "then { bgp_med = 50; }", polImport},
-		{"prepend 2 when ipv6", "bgp_path.prepend(ASN); bgp_path.prepend(ASN);", polExport},
-		{"prepend 1 when origin 65001", "bgp_path.prepend(bgp_path.first);", polImport},
+		{"prepend 2 when ipv6", "bgp_path.prepend(0); bgp_path.prepend(0);", polExport},
+		{"prepend 1 when origin 65001", "bgp_path.prepend(0);", polImport},
 		{"only origin 65001 and prefix 192.0.2.0/24", " && ", polImport},
 		{"reject first-as 64512-65534", "64512..65534", polImport},
 		{"only path 65001 * 65010", "[= 65001 * 65010 =]", polImport},
@@ -35,7 +35,7 @@ func TestCompileRule(t *testing.T) {
 		d  polDir
 	}{
 		{"only origin abc", polImport}, {"only origin 65001 and origin 1 or origin 2", polImport},
-		{"prepend 99", polExport}, {"local-pref 5", polImport},
+		{"prepend 99", polExport}, {"local-pref x", polImport}, {"weight 70000", polImport},
 		{"only prefix 10.0.0.1/8", polImport}, {"only prefix 10.0.0.0/8 le 40", polImport},
 		{"only prefix 10.0.0.0/16 le 8", polImport}, {"med x", polExport}, {"nonsense 1", polImport},
 		{"only", polImport}, {"only community 70000:1", polImport}, {"reject path-len ~ 3", polImport},

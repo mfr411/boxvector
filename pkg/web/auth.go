@@ -242,7 +242,11 @@ func (a *auth) logout(tok string) {
 }
 
 func csrfOK(s *session, r *http.Request) bool {
-	return subtle.ConstantTimeCompare([]byte(r.PostFormValue("csrf")), []byte(s.csrf)) == 1
+	tok := r.PostFormValue("csrf")
+	if tok == "" {
+		tok = r.Header.Get("X-CSRF")
+	}
+	return subtle.ConstantTimeCompare([]byte(tok), []byte(s.csrf)) == 1
 }
 
 // tokKey is what is kept in memory and on disk: a hash, never the raw cookie token.
