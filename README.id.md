@@ -32,6 +32,7 @@ Fork dari [Pathvector](https://github.com/natesales/pathvector) yang fokus ke BI
 | Membuka web UI dengan aman | [Web UI](#4-web-ui) |
 | Mengamankan box sebelum tersambung ke internet | [Checklist keamanan](#5-checklist-keamanan) |
 | Memakai VPP untuk throughput tinggi | [docs/vpp.md](docs/vpp.md) |
+| Menandatangani rilis, rotasi/cabut kunci | [docs/release-signing.md](docs/release-signing.md) (English) |
 | Memperbaiki error | [Troubleshooting](#8-troubleshooting) |
 
 ---

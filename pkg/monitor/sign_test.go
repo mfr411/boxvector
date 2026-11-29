@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -96,5 +97,38 @@ func TestDownloadRequiresTrustedSignature(t *testing.T) {
 		if _, e := os.Stat(dst); (e == nil) != tc.ok {
 			t.Errorf("%s: file present=%v, want %v", name, e == nil, tc.ok)
 		}
+	}
+}
+
+func TestRevokedKeyIsRefused(t *testing.T) {
+	dir := t.TempDir()
+	pub, err := KeyGen(dir + "/k")
+	if err != nil {
+		t.Fatal(err)
+	}
+	trust := dir + "/release.pub"
+	rev := dir + "/release.revoked"
+	if err := os.WriteFile(trust, []byte(pub+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	deb := dir + "/boxvector_9.9.9_amd64.deb"
+	if err := os.WriteFile(deb, []byte("payload"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sig, err := SignDeb(dir+"/k", deb)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sha, _ := fileSHA(deb)
+	releaseKeyFileOverride, releaseRevokedOverride = trust, rev
+	defer func() { releaseKeyFileOverride, releaseRevokedOverride = "", "" }()
+	if err := VerifyRelease("boxvector_9.9.9_amd64.deb", sha, sig); err != nil {
+		t.Fatalf("trusted key refused: %v", err)
+	}
+	if err := os.WriteFile(rev, []byte("# compromised\n"+strings.ToUpper(pub)+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyRelease("boxvector_9.9.9_amd64.deb", sha, sig); err == nil {
+		t.Fatal("revoked key still accepted")
 	}
 }

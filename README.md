@@ -34,6 +34,7 @@ A fork of [Pathvector](https://github.com/natesales/pathvector) focused on BIRD 
 | Open the web UI safely | [Web UI](#4-web-ui) |
 | Harden the box before it touches the internet | [Security checklist](#5-security-checklist) |
 | Use VPP for high throughput | [docs/vpp.md](docs/vpp.md) |
+| Sign releases, rotate or revoke keys | [docs/release-signing.md](docs/release-signing.md) |
 | Fix an error | [Troubleshooting](#8-troubleshooting) |
 
 ---

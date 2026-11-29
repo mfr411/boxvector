@@ -17,6 +17,7 @@ PAGES = [
     ("docs/configuration/", "docs/configuration.md", "Configuration",  "en"),
     ("docs/cli/",           "docs/cli.md",           "CLI reference",  "en"),
     ("docs/vpp/",           "docs/vpp.md",           "VPP data plane", "en"),
+    ("docs/release-signing/", "docs/release-signing.md", "Release signing", "en"),
     ("docs/id/",            "README.id.md",          "Mulai (Bahasa)", "id"),
 ]
 URL_OF = {src: "/" + url for url, src, _, _ in PAGES}

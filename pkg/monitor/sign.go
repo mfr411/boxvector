@@ -17,11 +17,20 @@ import (
 // releaseKeys are the Ed25519 public keys (hex) allowed to sign releases. Agents refuse a package
 // whose signature does not verify against one of them, so a compromised monitor cannot push code.
 // More keys (rotation) can be dropped in /etc/boxvector/release.pub, one hex key per line.
+//
+// Two keys are trusted: the maintainer key (kept offline) and a CI key (stored as a GitHub Actions secret and
+// used only by the release workflow). The CI key can be revoked on a device without a new build: put its hex
+// public key on a line in /etc/boxvector/release.revoked. Revoked keys are refused even if compiled in.
 var releaseKeys = []string{
-	"53a4559501acae7b0869932f790abe00cb6a5d6cf8ab405d7085169c23995912",
+	"53a4559501acae7b0869932f790abe00cb6a5d6cf8ab405d7085169c23995912", // maintainer (offline)
+	"56645b4efb4baf5a8ef1484903940f5d3c2bf0e79aed0ad22c68a2bd3ceba011", // CI (release workflow)
 }
 
 const releaseKeyFile = "/etc/boxvector/release.pub"
+const releaseRevokedFile = "/etc/boxvector/release.revoked"
+
+// releaseRevokedOverride lets tests point at a temporary revocation file.
+var releaseRevokedOverride string
 
 // releaseKeyFileOverride lets tests point at a temporary key file.
 var releaseKeyFileOverride string
@@ -46,8 +55,24 @@ func fileSHA(path string) (string, error) {
 
 func trustedKeys(extra string) []ed25519.PublicKey {
 	var out []ed25519.PublicKey
+	revoked := map[string]bool{}
+	rf := releaseRevokedFile
+	if releaseRevokedOverride != "" {
+		rf = releaseRevokedOverride
+	}
+	if b, err := os.ReadFile(rf); err == nil {
+		for _, l := range strings.Split(string(b), "\n") {
+			if l = strings.ToLower(strings.TrimSpace(l)); l != "" && !strings.HasPrefix(l, "#") {
+				revoked[l] = true
+			}
+		}
+	}
 	add := func(s string) {
-		if b, err := hex.DecodeString(strings.TrimSpace(s)); err == nil && len(b) == ed25519.PublicKeySize {
+		s = strings.TrimSpace(s)
+		if revoked[strings.ToLower(s)] {
+			return
+		}
+		if b, err := hex.DecodeString(s); err == nil && len(b) == ed25519.PublicKeySize {
 			out = append(out, ed25519.PublicKey(b))
 		}
 	}
