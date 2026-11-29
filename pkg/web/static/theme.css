@@ -70,7 +70,7 @@ pre,.snp,.ed{border-color:var(--ln)}.snh{background:#fff}.mono{background:#fff}
 .err,.ok{border-radius:8px}
 /* login */
 .login{background:#fff;border:1px solid var(--ln);border-radius:14px;box-shadow:0 10px 36px rgba(20,20,40,.08);padding:26px 24px 22px}
-.login:before{content:"boxvector";background:none;color:var(--ink);margin:0 0 10px;padding:0;height:auto;line-height:1.2;font-size:18px;font-weight:600;border-radius:0}
+.login:before{content:none;display:none}
 body.guest{background:#fafafb}
 /* ---- Peers: master / detail ---- */
 .win main:has(.ms){padding:0;overflow:hidden}
@@ -182,3 +182,8 @@ body.app{display:block;overflow:hidden}
 #pd .acts .dng{margin-left:auto}
 #pd dl{grid-template-columns:130px 1fr}
 @media(max-width:900px){#pd.md{top:56px;padding:16px}}
+
+/* sidebar icons */
+.side .menu a{gap:10px}.side .menu a .ic{flex:none;opacity:.75}.side .menu a:hover .ic,.side .menu a.on .ic{opacity:1}
+@media(max-width:760px){.side .menu a .ic{display:none}}
+.login .err{margin-top:0}
