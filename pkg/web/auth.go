@@ -10,9 +10,12 @@ import (
 	"net"
 	"net/http"
 	"os"
+	user_ "os/user"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
@@ -115,7 +118,25 @@ func SetPassword(file, user, password string) error {
 	if err := os.WriteFile(tmp, []byte(strings.Join(lines, "\n")+"\n"), 0o600); err != nil {
 		return err
 	}
+	// The web service usually runs as another user (boxvector) than whoever runs passwd (root). A rename would
+	// leave the new file owned by the caller and the service could no longer read it: every login fails.
+	if st, err := os.Stat(file); err == nil {
+		keepOwner(tmp, st)
+	} else if os.Geteuid() == 0 {
+		if u, err := user_.Lookup("boxvector"); err == nil {
+			uid, _ := strconv.Atoi(u.Uid)
+			gid, _ := strconv.Atoi(u.Gid)
+			_ = os.Chown(tmp, uid, gid)
+		}
+	}
 	return os.Rename(tmp, file)
+}
+
+// keepOwner gives tmp the owner and group of the file it replaces (best effort, only root can do this).
+func keepOwner(tmp string, st os.FileInfo) {
+	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
+		_ = os.Chown(tmp, int(sys.Uid), int(sys.Gid))
+	}
 }
 
 func (a *auth) clientIP(r *http.Request) string {
