@@ -131,7 +131,7 @@ func Serve(opt Options) error {
 			return n
 		},
 	}
-	for _, p := range []string{"login", "peers", "peer_new", "peer_delete", "peer_toggle", "peer_comment", "route_new", "route_act", "route_comment", "config", "review", "routes", "logs", "interfaces", "vpp", "terminal", "kroute", "ifedit", "traffic"} {
+	for _, p := range []string{"login", "peers", "peer_new", "peer_delete", "peer_toggle", "peer_comment", "route_new", "route_act", "route_comment", "config", "review", "routes", "logs", "interfaces", "vpp", "terminal", "kroute", "ifedit", "traffic", "account"} {
 		s.tpl[p] = template.Must(template.New("").Funcs(funcs).ParseFS(assets, "templates/layout.html", "templates/"+p+".html"))
 	}
 
@@ -141,6 +141,8 @@ func Serve(opt Options) error {
 	mux.HandleFunc("GET /login", s.loginPage)
 	mux.HandleFunc("POST /login", s.loginPost)
 	mux.HandleFunc("POST /logout", s.authed(s.logoutPost))
+	mux.HandleFunc("GET /account", s.authed(s.accountPage))
+	mux.HandleFunc("POST /account", s.authed(s.accountPost))
 	mux.HandleFunc("GET /{$}", s.authed(s.peersPage))
 	mux.HandleFunc("GET /interfaces", s.authed(s.ifacesPage))
 	mux.HandleFunc("GET /ifaces/new", s.authed(s.ifNewPage))

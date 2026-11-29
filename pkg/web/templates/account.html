@@ -1,0 +1,12 @@
+{{define "body"}}{{with .Data}}
+<div class="bar"><h2>Account</h2></div>
+{{if .Err}}<p class="err">{{.Err}}</p>{{end}}{{if .Ok}}<p class="okmsg">Password changed. Other sessions of this account were signed out.</p>{{end}}
+{{if .System}}<p class="w s">This panel signs in with the server accounts. Change the password on the server with <code>passwd</code>.</p>{{else}}
+<form class="frm" method="post" action="/account" autocomplete="off"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+<div class="w"><label for="pc">Current password</label> <input id="pc" name="current" type="password" autocomplete="current-password" required style="width:100%"></div>
+<div class="w"><label for="pn">New password</label> <input id="pn" name="new" type="password" autocomplete="new-password" minlength="10" required style="width:100%"></div>
+<div class="w"><label for="pa">Repeat new password</label> <input id="pa" name="again" type="password" autocomplete="new-password" minlength="10" required style="width:100%"></div>
+<p class="w s">At least 10 characters. Other sessions of this account are signed out after the change.</p>
+<div class="w act"><a class="btn" href="/">Cancel</a><button class="pri">Change password</button></div>
+</form>{{end}}
+{{end}}{{end}}

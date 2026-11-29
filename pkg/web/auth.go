@@ -23,7 +23,7 @@ import (
 
 const (
 	sessionCookie = "bv_session"
-	sessionIdle   = 8 * time.Hour
+	sessionIdle   = 30 * time.Minute
 	sessionMax    = 7 * 24 * time.Hour
 	maxFails      = 5
 	failWindow    = 10 * time.Minute
@@ -295,4 +295,36 @@ func (a *auth) saveLocked() {
 	if os.WriteFile(tmp, b, 0o600) == nil {
 		_ = os.Rename(tmp, a.store)
 	}
+}
+
+// changePassword verifies the current password through the normal login path (same lockouts) and
+// stores the new one. Only the password file mode can do this: the server accounts live in
+// /etc/shadow, which this service must never write.
+func (a *auth) changePassword(ip, user, cur, next string) string {
+	if a.system {
+		return "Passwords of server accounts are changed on the server itself (passwd)."
+	}
+	if a.blocked(ip) || a.blockedUser(user) {
+		return "Too many attempts, try again later."
+	}
+	if _, _, ok := a.login(ip, user, cur); !ok {
+		return "Current password is wrong."
+	}
+	if err := SetPassword(a.file, user, next); err != nil {
+		return err.Error()
+	}
+	return ""
+}
+
+// revokeOthers ends every session of user except the one that made the change.
+func (a *auth) revokeOthers(user, keepTok string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	keep := tokKey(keepTok)
+	for k, v := range a.sessions {
+		if v.user == user && k != keep {
+			delete(a.sessions, k)
+		}
+	}
+	a.saveLocked()
 }

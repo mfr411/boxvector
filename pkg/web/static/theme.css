@@ -187,3 +187,7 @@ body.app{display:block;overflow:hidden}
 .side .menu a{gap:10px}.side .menu a .ic{flex:none;opacity:.75}.side .menu a:hover .ic,.side .menu a.on .ic{opacity:1}
 @media(max-width:760px){.side .menu a .ic{display:none}}
 .login .err{margin-top:0}
+
+.am .chg{display:flex;align-items:center;height:28px;padding:0 8px;white-space:nowrap;color:var(--ink);text-decoration:none;border-radius:6px}.am .chg:hover{background:var(--bg2)}
+.okmsg{color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.side .acct2 .am{min-width:176px;right:auto}
