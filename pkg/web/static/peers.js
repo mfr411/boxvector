@@ -19,7 +19,6 @@ function show(r){var d=r.dataset,fam=d.nb.indexOf(':')>=0?'IPv6':'IPv4';
   document.getElementById('dx').onclick=document.getElementById('dok').onclick=close_;
   document.getElementById('dde').onclick=function(){close_();if(window.bvDeletePeer)window.bvDeletePeer(d.nm)};
   document.getElementById('ded').onclick=function(){close_();if(window.bvEditPeer)window.bvEditPeer(d.nm)}}
-tb.addEventListener('dblclick',function(e){var tr=e.target.closest('tr');if(tr&&tr.dataset.n)show(tr)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close_()});
 ov.addEventListener('mousedown',function(e){if(e.target===ov)close_()});
 })();
