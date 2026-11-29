@@ -233,3 +233,9 @@ body.app{display:block;overflow:hidden}
 
 .side .menu a.sub{gap:8px;padding-left:30px}.side .menu a.sub .ic{opacity:.75;flex:none}
 .side .menu a.sub span{white-space:nowrap}
+
+.tft{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
+.tft td{padding:7px 10px;border-bottom:1px solid var(--ln2);height:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tft tr:last-child td{border-bottom:0}
+.tft td:first-child{width:46%;color:var(--mu)}
+.tft td:last-child{text-align:right;font-variant-numeric:tabular-nums}

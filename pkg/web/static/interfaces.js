@@ -43,8 +43,8 @@ function ipl(x){var fl=[];if(!x.dis)fl.push('UP');if(x.up)fl.push('LOWER_UP');el
   o+='    RX: bytes '+x.rx+'  packets '+x.rxk+'  errors '+x.rxe+'  dropped '+x.rxd+'\n    TX: bytes '+x.tx+'  packets '+x.txk+'  errors '+x.txe+'  dropped '+x.txd+'\n';return o}
 var graphUp=null;
 function graph(x){var r=x.r||{tx:0,rx:0,txp:0,rxp:0};
-  function row(k,v){return '<tr><td>'+k+'</td><td class="mono">'+v+'</td></tr>'}
-  return '<table class="ift"><tbody>'+row('Rx rate',bps(r.rx))+row('Tx rate',bps(r.tx))+row('Rx packets/s',r.rxp)+row('Tx packets/s',r.txp)+row('Rx total',x.rx+' B · '+x.rxk+' packets')+row('Tx total',x.tx+' B · '+x.txk+' packets')+row('Rx errors / dropped',x.rxe+' / '+x.rxd)+row('Tx errors / dropped',x.txe+' / '+x.txd)+'</tbody></table>'}
+  function row(k,v){return '<tr><td>'+k+'</td><td>'+v+'</td></tr>'}
+  return '<table class="tft"><tbody>'+row('Rx rate',bps(r.rx))+row('Tx rate',bps(r.tx))+row('Rx packets/s',r.rxp)+row('Tx packets/s',r.txp)+row('Rx total',x.rx+' B · '+x.rxk+' packets')+row('Tx total',x.tx+' B · '+x.txk+' packets')+row('Rx errors / dropped',x.rxe+' / '+x.rxd)+row('Tx errors / dropped',x.txe+' / '+x.txd)+'</tbody></table>'}
 function open_(n){var x=data.filter(function(d){return d.n===n})[0];if(!x)return;
   var tab=0;
   dlg.innerHTML='<div class="wt">Interface '+esc(x.n)+'<b id="dx">✕</b></div><div class="bd"><div class="bl"><div class="dtabs"><span class="on" id="t0">General</span><span id="t1">Traffic</span><span id="t2">ip link</span></div><div class="pn" id="pn"></div></div><div class="br"><button class="pb" id="dok">OK</button></div></div><div class="ds"><span id="dst"></span><span style="margin-left:auto">live from kernel · read-only</span></div>';
