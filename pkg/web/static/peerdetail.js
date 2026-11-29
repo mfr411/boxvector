@@ -19,6 +19,7 @@ function render(){
    '<div class="sub">AS'+esc(las||'?')+' ⇄ AS'+esc(d.as)+' · '+(v6?'IPv6':'IPv4')+(d.since?' · since '+esc(d.since):'')+(d.desc?' · '+esc(d.desc):'')+'</div>'+
    '<div class="cards"><div><small>Imported</small><b>'+num(d.im)+'</b></div><div><small>Exported</small><b>'+num(d.ex)+'</b></div><div><small>Neighbor</small><b class="m">'+esc(d.nb)+'</b></div><div><small>Session</small><b style="font-size:15px;line-height:33px">'+sess+'</b></div></div>'+
    '<dl><dt>Protocol<dd class="mono">'+esc(d.n)+'<dt>Local AS<dd>'+esc(las||'-')+'<dt>Remote AS<dd>'+esc(d.as)+'<dt>Family<dd>'+(v6?'IPv6':'IPv4')+'</dl>'+
+   (d.warn?'<div class="secnote"><b>Security</b> '+esc(d.warn)+'</div>':'')+
    '<div class="acts"><button type="button" class="btn" data-a="edit">Edit</button><button type="button" class="btn" data-a="tb-cm">Comment</button>'+
    (off?'<button type="button" class="btn" data-a="tb-en">Enable</button>':'<button type="button" class="btn" data-a="tb-dis">Disable</button>')+
    '<button type="button" class="btn dng" data-a="del">Delete</button></div>';

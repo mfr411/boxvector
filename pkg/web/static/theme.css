@@ -160,3 +160,4 @@ body.app{display:block;overflow:hidden}
 @media(max-width:760px){.side .brand2{height:auto;margin:0;border:0;padding:0 8px}.strip{overflow-x:auto;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}}
 .side .menu{width:auto;align-self:stretch}
 .side .menu a{margin:0}
+.secnote{margin:10px 0 0;padding:8px 10px;border:1px solid var(--ln2);border-radius:8px;color:var(--mut,#6b7280);font-size:12px}.secnote b{margin-right:6px;font-weight:600;color:var(--tx,#1f2937)}

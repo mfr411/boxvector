@@ -323,6 +323,7 @@ type peerRow struct {
 	Off                                                  bool   // disabled in the config file
 	Class                                                string // "", "w", "d"
 	Imported, Exported                                   int
+	Warn                                                 string // missing protections (eBGP: MD5/GTSM, all: import limit)
 }
 
 type summary struct {
@@ -364,6 +365,7 @@ func (s *server) peersData() ([]peerRow, summary, string) {
 			}
 			if m, ok := cfgPeers[row.Name]; ok {
 				row.Off, row.Desc = m.off, m.desc
+				row.Warn = m.warnList(row.ASN != strconv.FormatUint(uint64(ri.ASN), 10))
 			}
 			switch {
 			case p.Info == "Established":
@@ -992,6 +994,38 @@ func removePeer(doc, name string) (string, error) {
 type peerMeta struct {
 	off  bool
 	desc string
+	// keys set on the peer, or on its template (one level), that matter for session security
+	md5, gtsm, limit bool
+}
+
+// secKeys marks which security-relevant keys a mapping node sets.
+func secKeys(n *yaml.Node, pm *peerMeta) {
+	for j := 0; n != nil && n.Kind == yaml.MappingNode && j+1 < len(n.Content); j += 2 {
+		v := n.Content[j+1]
+		switch n.Content[j].Value {
+		case "password":
+			pm.md5 = pm.md5 || (v.Value != "" && v.Value != "-")
+		case "ttl-security":
+			pm.gtsm = pm.gtsm || v.Value == "true"
+		case "import-limit4", "import-limit6":
+			pm.limit = pm.limit || (v.Value != "" && v.Value != "0")
+		}
+	}
+}
+
+// warnList names the missing protections of an eBGP peer; empty when nothing is worth flagging.
+func (m peerMeta) warnList(ebgp bool) string {
+	var w []string
+	if ebgp && !m.md5 {
+		w = append(w, "no MD5 password")
+	}
+	if ebgp && !m.gtsm {
+		w = append(w, "no GTSM (ttl-security)")
+	}
+	if !m.limit {
+		w = append(w, "no import limit")
+	}
+	return strings.Join(w, ", ")
 }
 
 // peerMeta reads disabled/description of every peer defined in the config file.
@@ -1009,6 +1043,18 @@ func (s *server) peerMeta() map[string]peerMeta {
 	if ps == nil {
 		return m
 	}
+	tpls := map[string]*yaml.Node{}
+	if len(root.Content) > 0 && root.Content[0].Kind == yaml.MappingNode {
+		top := root.Content[0]
+		for i := 0; i+1 < len(top.Content); i += 2 {
+			if top.Content[i].Value == "templates" && top.Content[i+1].Kind == yaml.MappingNode {
+				t := top.Content[i+1]
+				for k := 0; k+1 < len(t.Content); k += 2 {
+					tpls[t.Content[k].Value] = t.Content[k+1]
+				}
+			}
+		}
+	}
 	for i := 0; i+1 < len(ps.Content); i += 2 {
 		pm := peerMeta{}
 		n := ps.Content[i+1]
@@ -1018,8 +1064,11 @@ func (s *server) peerMeta() map[string]peerMeta {
 				pm.off = n.Content[j+1].Value == "true"
 			case "description":
 				pm.desc = n.Content[j+1].Value
+			case "template":
+				secKeys(tpls[n.Content[j+1].Value], &pm)
 			}
 		}
+		secKeys(n, &pm)
 		m[ps.Content[i].Value] = pm
 	}
 	return m
