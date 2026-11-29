@@ -1,0 +1,10 @@
+{{define "body"}}{{with .Data}}
+{{if .Err}}<p class="err">{{.Err}}</p>{{end}}
+<div class="tw"><table class="ift"><thead><tr><th>Template</th><th class="n">Properties</th><th>Used by</th><th></th></tr></thead><tbody>
+{{range .Rows}}<tr class="tpr"><td class="nm mono">{{.Name}}</td><td class="n">{{.Props}}</td><td class="s">{{if .Peers}}{{range $i, $p := .Peers}}{{if $i}}, {{end}}{{$p}}{{end}}{{else}}not used{{end}}</td><td class="n"><button type="button" class="btn tpv">View</button></td></tr>
+<tr class="tpd" hidden><td colspan="4"><pre class="out">{{.YAML}}</pre></td></tr>
+{{else}}<tr><td colspan="4" class="s">No templates in the config.</td></tr>{{end}}
+</tbody></table></div>
+<div class="ds2"><span>{{len .Rows}} templates · read from the config file each time you open or refresh this page</span></div>
+<script src="/static/templates.js" defer></script>
+{{end}}{{end}}

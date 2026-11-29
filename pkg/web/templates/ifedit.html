@@ -23,8 +23,8 @@
 <datalist id="ifdevs">{{range .Devs}}<option value="{{.}}">{{end}}</datalist>
 <p class="w s">Saved to /etc/network/interfaces.d/boxvector-* and applied with ifreload. Reverts automatically unless confirmed.</p>
 {{else}}
-<input type="hidden" name="op" value="{{index .F "op"}}"><input type="hidden" name="dev" value="{{index .F "dev"}}">
-<p class="w">{{.Text}}</p><p class="w mono"><b>{{index .F "dev"}}</b></p>
+<input type="hidden" name="op" value="{{index .F "op"}}">{{if index .F "dev"}}<input type="hidden" name="dev" value="{{index .F "dev"}}">
+<p class="w">{{.Text}}</p><p class="w mono"><b>{{index .F "dev"}}</b></p>{{else}}<p class="w">{{.Text}}</p><label class="w">Interface<select name="dev" required><option value="">Select…</option>{{range .Devs}}<option>{{.}}</option>{{end}}</select></label>{{end}}
 {{if eq (index .F "op") "addaddr"}}<label class="w">Address (CIDR)<input name="addr" value="{{index .F "addr"}}" maxlength="49" required autocomplete="off" placeholder="192.0.2.1/24"></label>
 <label class="w">Gateway<input name="gw" value="{{index .F "gw"}}" maxlength="45" autocomplete="off" placeholder="optional, must be in the same subnet"></label>{{end}}
 {{if eq (index .F "op") "deladdr"}}<label class="w">Address (CIDR)<input name="addr" value="{{index .F "addr"}}" maxlength="49" required autocomplete="off"></label>{{end}}

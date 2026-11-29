@@ -191,3 +191,5 @@ body.app{display:block;overflow:hidden}
 .am .chg{display:flex;align-items:center;height:28px;padding:0 8px;white-space:nowrap;color:var(--ink);text-decoration:none;border-radius:6px}.am .chg:hover{background:var(--bg2)}
 .okmsg{color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 12px;margin:0 0 12px}
 .side .acct2 .am{min-width:176px;right:auto}
+
+.side .menu a.sub{height:28px;padding-left:36px;font-size:12.5px}

@@ -1,0 +1,5 @@
+{{define "body"}}<div id="ifbn" class="ifbn" hidden><span id="ifbt"></span><button type="button" id="ifok" class="pri">Confirm</button><button type="button" id="ifrv">Revert now</button></div>
+<div class="tools"><a class="btn add" id="adadd" href="/ifaces/act?op=addaddr" data-title="add address" hidden>Add address</a><span class="tbg" id="adtb" hidden><button type="button" id="ad-rm" class="btn dl" title="Remove the selected address (only those added through boxvector)" disabled>Remove</button></span><input id="adq" class="find" placeholder="Find" autocomplete="off"><select id="adf" class="find"><option value="">All</option><option value="4">IPv4</option><option value="6">IPv6</option></select></div>
+<div class="tw"><table id="adt" class="ift"><thead><tr><th data-sort="1">Address</th><th>Interface</th><th>Family</th><th>State</th></tr></thead><tbody></tbody></table></div>
+<div class="ifc"><span id="adn">0 items</span> · live from the system · add and remove are saved to /etc/network/interfaces.d and revert automatically unless confirmed</div>
+<script src="/static/addpeer.js" defer></script><script src="/static/addresses.js" defer></script>{{end}}
