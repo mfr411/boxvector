@@ -18,7 +18,7 @@ header.top .menu a.on{background:var(--bg2);color:var(--ink);font-weight:500}
 .acct2 .out{width:100%;text-align:left;border:0;background:none;height:28px;padding:0 8px;border-radius:6px;color:var(--ink)}.acct2 .out:hover{background:var(--bg2)}
 /* status strip */
 .strip{height:32px;flex:none;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--ln2);background:#fff;color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden}
-.strip .hn{color:var(--ink);font-weight:600}.strip .hn i{font-style:normal;color:var(--mu);font-weight:400;margin-left:6px}
+
 .strip .g{margin-left:auto;display:flex;gap:8px;align-items:center}
 .strip label{color:var(--mu)}
 .strip .fld{min-width:0!important;height:auto;line-height:1.4;padding:0;background:none;border:0;box-shadow:none;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:10px}
