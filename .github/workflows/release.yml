@@ -46,7 +46,7 @@ jobs:
           pattern: deb-*
           merge-multiple: true
           path: dist
-      # Agents install only packages with a valid Ed25519 signature (pkg/monitor/sign.go). The CI key lives in the
+      # Agents install only packages with a valid Ed25519 signature (pkg/fleet/sign.go). The CI key lives in the
       # RELEASE_SIGNING_KEY secret (hex seed). Without the secret the release is still published, just unsigned:
       # agents refuse it until a maintainer signs it with the offline key (docs/release-signing.md).
       - name: Sign packages

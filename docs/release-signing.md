@@ -11,7 +11,7 @@ refuses anything else. The signature covers the file name (version and arch) and
 | Maintainer | Offline, on the maintainer's machine, mode 600 | Signing by hand, emergency releases, rotation |
 | CI | GitHub Actions secret `RELEASE_SIGNING_KEY` | The `Release` workflow signs each tag automatically |
 
-Both public keys are compiled into the agent (`pkg/monitor/sign.go`). More keys can be added on a device in
+Both public keys are compiled into the agent (`pkg/fleet/sign.go`). More keys can be added on a device in
 `/etc/boxvector/release.pub` (one hex public key per line).
 
 ## Normal release
@@ -32,7 +32,7 @@ boxvector release verify boxvector_X.Y.Z_amd64.deb
 ## Set up the CI secret (once)
 
 ```sh
-boxvector release keygen --key ci.key        # prints the public key; add it to releaseKeys in pkg/monitor/sign.go
+boxvector release keygen --key ci.key        # prints the public key; add it to releaseKeys in pkg/fleet/sign.go
 gh secret set RELEASE_SIGNING_KEY < ci.key   # or: repo Settings > Secrets and variables > Actions
 shred -u ci.key                              # keep an encrypted copy only if you need one
 ```

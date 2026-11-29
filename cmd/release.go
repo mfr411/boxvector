@@ -6,7 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/mfr411/boxvector/pkg/monitor"
+	"github.com/mfr411/boxvector/pkg/fleet"
 )
 
 var releaseKey string
@@ -30,7 +30,7 @@ var releaseKeygenCmd = &cobra.Command{
 		if _, err := os.Stat(releaseKey); err == nil {
 			return fmt.Errorf("%s already exists, not overwriting", releaseKey)
 		}
-		pub, err := monitor.KeyGen(releaseKey)
+		pub, err := fleet.KeyGen(releaseKey)
 		if err != nil {
 			return err
 		}
@@ -47,7 +47,7 @@ var releaseSignCmd = &cobra.Command{
 		if releaseKey == "" {
 			return fmt.Errorf("--key <file> is required")
 		}
-		sig, err := monitor.SignDeb(releaseKey, args[0])
+		sig, err := fleet.SignDeb(releaseKey, args[0])
 		if err != nil {
 			return err
 		}
@@ -64,7 +64,7 @@ var releaseVerifyCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		if err := monitor.VerifyDebFile(args[0], string(sig)); err != nil {
+		if err := fleet.VerifyDebFile(args[0], string(sig)); err != nil {
 			return err
 		}
 		fmt.Println("OK: signature valid")

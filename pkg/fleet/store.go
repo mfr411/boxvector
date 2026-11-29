@@ -1,6 +1,6 @@
 // Package monitor implements the central boxvector fleet monitor: devices send heartbeats,
 // an admin approves releases per device, and agents pull and apply them with a health check.
-package monitor
+package fleet
 
 import (
 	"crypto/rand"

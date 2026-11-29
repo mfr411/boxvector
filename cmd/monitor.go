@@ -12,7 +12,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/mfr411/boxvector/pkg/monitor"
+	"github.com/mfr411/boxvector/pkg/fleet"
 )
 
 var (
@@ -31,7 +31,7 @@ func init() {
 	monitorCmd.AddCommand(monitorPasswdCmd)
 	agentEnrollCmd.Flags().StringVar(&agURL, "url", "https://monitor.boxvector.co", "monitor URL (https only)")
 	agentEnrollCmd.Flags().StringVar(&agToken, "token", "", "enroll token")
-	agentCmd.PersistentFlags().StringVar(&agFile, "agent-file", monitor.AgentFile, "agent identity file")
+	agentCmd.PersistentFlags().StringVar(&agFile, "agent-file", fleet.AgentFile, "agent identity file")
 	agentCmd.AddCommand(agentEnrollCmd, agentRunCmd)
 	rootCmd.AddCommand(monitorCmd, agentCmd)
 }
@@ -40,7 +40,7 @@ var monitorCmd = &cobra.Command{
 	Use:   "monitor",
 	Short: "Run the central fleet monitor (heartbeats and patching)",
 	Run: func(cmd *cobra.Command, args []string) {
-		s, err := monitor.NewServer(monData, monAuth)
+		s, err := fleet.NewServer(monData, monAuth)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -60,7 +60,7 @@ var monitorPasswdCmd = &cobra.Command{
 			log.Fatal("password must be at least 10 characters")
 		}
 		_ = os.MkdirAll("/etc/boxvector-monitor", 0o750)
-		if err := monitor.SetPassword(monAuth, args[0], string(b)); err != nil {
+		if err := fleet.SetPassword(monAuth, args[0], string(b)); err != nil {
 			log.Fatal(err)
 		}
 		fmt.Println("saved")
@@ -88,7 +88,7 @@ var agentEnrollCmd = &cobra.Command{
 		if agToken == "" {
 			log.Fatal("--token is required")
 		}
-		if err := monitor.Enroll(agURL, agToken, agFile); err != nil {
+		if err := fleet.Enroll(agURL, agToken, agFile); err != nil {
 			log.Fatalf("enroll failed: %s", err)
 		}
 		fmt.Println("enrolled; identity saved to", agFile)
@@ -99,10 +99,10 @@ var agentRunCmd = &cobra.Command{
 	Use:   "run",
 	Short: "Send heartbeats and apply approved patches",
 	Run: func(cmd *cobra.Command, args []string) {
-		c, err := monitor.LoadAgent(agFile)
+		c, err := fleet.LoadAgent(agFile)
 		if err != nil {
 			log.Fatal(err)
 		}
-		monitor.RunAgent(c, version, configFile)
+		fleet.RunAgent(c, version, configFile)
 	},
 }
