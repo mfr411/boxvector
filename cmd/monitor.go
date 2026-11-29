@@ -16,58 +16,58 @@ import (
 )
 
 var (
-	monListen string
-	monData   string
-	monAuth   string
-	agURL     string
-	agToken   string
-	agFile    string
+	flListen string
+	flData   string
+	flAuth   string
+	agURL    string
+	agToken  string
+	agFile   string
 )
 
 func init() {
-	monitorCmd.Flags().StringVar(&monListen, "listen", "127.0.0.1:8195", "listen address (put a TLS reverse proxy in front)")
-	monitorCmd.PersistentFlags().StringVar(&monData, "data", "/var/lib/boxvector-monitor", "data directory (state, releases)")
-	monitorCmd.PersistentFlags().StringVar(&monAuth, "auth-file", "/etc/boxvector-monitor/users", "admin users file (user:bcrypt)")
-	monitorCmd.AddCommand(monitorPasswdCmd)
-	agentEnrollCmd.Flags().StringVar(&agURL, "url", "https://monitor.boxvector.co", "monitor URL (https only)")
+	fleetCmd.Flags().StringVar(&flListen, "listen", "127.0.0.1:8195", "listen address (put a TLS reverse proxy in front)")
+	fleetCmd.PersistentFlags().StringVar(&flData, "data", "/var/lib/boxvector-fleet", "data directory (state, releases)")
+	fleetCmd.PersistentFlags().StringVar(&flAuth, "auth-file", "/etc/boxvector-fleet/users", "admin users file (user:bcrypt)")
+	fleetCmd.AddCommand(fleetPasswdCmd)
+	agentEnrollCmd.Flags().StringVar(&agURL, "url", "https://monitor.boxvector.co", "fleet server URL (https only)")
 	agentEnrollCmd.Flags().StringVar(&agToken, "token", "", "enroll token")
 	agentCmd.PersistentFlags().StringVar(&agFile, "agent-file", fleet.AgentFile, "agent identity file")
 	agentCmd.AddCommand(agentEnrollCmd, agentRunCmd)
-	rootCmd.AddCommand(monitorCmd, agentCmd)
+	rootCmd.AddCommand(fleetCmd, agentCmd)
 }
 
-var monitorCmd = &cobra.Command{
-	Use:   "monitor",
-	Short: "Run the central fleet monitor (heartbeats and patching)",
+var fleetCmd = &cobra.Command{
+	Use:   "fleet",
+	Short: "Run the fleet server (heartbeats and patching)",
 	Run: func(cmd *cobra.Command, args []string) {
-		s, err := fleet.NewServer(monData, monAuth)
+		s, err := fleet.NewServer(flData, flAuth)
 		if err != nil {
 			log.Fatal(err)
 		}
-		srv := &http.Server{Addr: monListen, Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 5 * time.Minute, WriteTimeout: 10 * time.Minute, IdleTimeout: 2 * time.Minute}
-		log.Infof("boxvector monitor on %s (data %s)", monListen, monData)
+		srv := &http.Server{Addr: flListen, Handler: s.Handler(), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 5 * time.Minute, WriteTimeout: 10 * time.Minute, IdleTimeout: 2 * time.Minute}
+		log.Infof("boxvector fleet on %s (data %s)", flListen, flData)
 		log.Fatal(srv.ListenAndServe())
 	},
 }
 
-var monitorPasswdCmd = &cobra.Command{
+var fleetPasswdCmd = &cobra.Command{
 	Use:   "passwd <user>",
-	Short: "Create a monitor admin or change its password",
+	Short: "Create a fleet admin or change its password",
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
 		b, err := readPassword()
 		if err != nil || len(b) < 10 {
 			log.Fatal("password must be at least 10 characters")
 		}
-		_ = os.MkdirAll("/etc/boxvector-monitor", 0o750)
-		if err := fleet.SetPassword(monAuth, args[0], string(b)); err != nil {
+		_ = os.MkdirAll("/etc/boxvector-fleet", 0o750)
+		if err := fleet.SetPassword(flAuth, args[0], string(b)); err != nil {
 			log.Fatal(err)
 		}
 		fmt.Println("saved")
 	},
 }
 
-// readPassword prompts on a tty, but also accepts a pipe so `echo pw | boxvector monitor passwd u` works.
+// readPassword prompts on a tty, but also accepts a pipe so `echo pw | boxvector fleet passwd u` works.
 func readPassword() ([]byte, error) {
 	if term.IsTerminal(int(os.Stdin.Fd())) {
 		fmt.Fprint(os.Stderr, "Password: ")
@@ -79,11 +79,11 @@ func readPassword() ([]byte, error) {
 	return []byte(strings.TrimSpace(string(b))), err
 }
 
-var agentCmd = &cobra.Command{Use: "agent", Short: "Heartbeat agent for the central monitor"}
+var agentCmd = &cobra.Command{Use: "agent", Short: "Heartbeat agent for the fleet server"}
 
 var agentEnrollCmd = &cobra.Command{
 	Use:   "enroll",
-	Short: "Register this device with the monitor",
+	Short: "Register this device with the fleet server",
 	Run: func(cmd *cobra.Command, args []string) {
 		if agToken == "" {
 			log.Fatal("--token is required")

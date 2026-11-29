@@ -1,4 +1,4 @@
-// Package monitor implements the central boxvector fleet monitor: devices send heartbeats,
+// Package fleet is the central boxvector fleet server: devices send heartbeats,
 // an admin approves releases per device, and agents pull and apply them with a health check.
 package fleet
 

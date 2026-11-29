@@ -21,7 +21,7 @@ install -D -m 0644 "$root/packaging/systemd/boxvector-term.service" "$pkg/lib/sy
 install -D -m 0644 "$root/packaging/systemd/boxvector-net.service" "$pkg/lib/systemd/system/boxvector-net.service"
 install -D -m 0644 "$root/packaging/systemd/boxvector-vppcfg.service" "$pkg/lib/systemd/system/boxvector-vppcfg.service"
 install -D -m 0644 "$root/packaging/systemd/boxvector-agent.service" "$pkg/lib/systemd/system/boxvector-agent.service"
-install -D -m 0644 "$root/packaging/systemd/boxvector-monitor.service" "$pkg/usr/share/boxvector/boxvector-monitor.service"
+install -D -m 0644 "$root/packaging/systemd/boxvector-fleet.service" "$pkg/usr/share/boxvector/boxvector-fleet.service"
 install -D -m 0644 "$root/packaging/examples/nginx-boxvector.conf" "$pkg/usr/share/boxvector/nginx-boxvector.conf"
 install -D -m 0644 "$root/packaging/examples/boxvector.yml.example" "$pkg/usr/share/boxvector/boxvector.yml.example"
 install -D -m 0644 "$root/LICENSE" "$pkg/usr/share/doc/boxvector/copyright"

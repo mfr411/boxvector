@@ -1,6 +1,6 @@
 # Release signing
 
-Every package an agent installs must carry an Ed25519 signature. A compromised monitor, GitHub account or mirror
+Every package an agent installs must carry an Ed25519 signature. A compromised fleet server, GitHub account or mirror
 therefore cannot push code to your routers: the agent checks the signature against keys it already trusts and
 refuses anything else. The signature covers the file name (version and arch) and the SHA-256 of the package.
 
@@ -18,7 +18,7 @@ Both public keys are compiled into the agent (`pkg/fleet/sign.go`). More keys ca
 
 1. Push a tag `vX.Y.Z`. The workflow builds amd64 and arm64, signs both `.deb` files with the CI key, verifies the
    signatures and publishes the `.deb`, `.deb.sig` and `SHA256SUMS`.
-2. Upload both files of an arch to the monitor (Releases page). The monitor stores the signature, the agent verifies it.
+2. Upload both files of an arch to the fleet server (Releases page). The server stores the signature, the agent verifies it.
 3. If the secret is missing the workflow still publishes, with a warning and **no** `.sig`. Agents refuse such a
    package until you sign it by hand (below).
 
@@ -54,7 +54,7 @@ the old build keep trusting the revoked CI key until you add it to `release.revo
 
 Create a new key, add its public key to `releaseKeys` and to `/etc/boxvector/release.pub` on existing devices,
 ship a release signed with the old key, then revoke the old one in `release.revoked`. If the old key is lost,
-devices cannot be updated through the monitor: add the new key to `/etc/boxvector/release.pub` by hand
+devices cannot be updated through the fleet server: add the new key to `/etc/boxvector/release.pub` by hand
 (SSH) first.
 
 ## Back up the maintainer key

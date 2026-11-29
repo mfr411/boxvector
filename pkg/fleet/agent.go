@@ -144,7 +144,7 @@ func post(c AgentConf, path string, secret string, in, out any) error {
 
 func Enroll(url, token, file string) error {
 	if !strings.HasPrefix(url, "https://") {
-		return errors.New("the monitor URL must be https://")
+		return errors.New("the fleet server URL must be https://")
 	}
 	h, _ := os.Hostname()
 	c := AgentConf{URL: url}
@@ -172,7 +172,7 @@ func LoadAgent(file string) (AgentConf, error) {
 	return c, json.Unmarshal(b, &c)
 }
 
-// RunAgent sends a heartbeat every interval and applies patch orders the monitor hands out.
+// RunAgent sends a heartbeat every interval and applies patch orders the fleet server hands out.
 func RunAgent(c AgentConf, version, cfgPath string) {
 	iv := time.Duration(c.Interval) * time.Second
 	if iv < 15*time.Second {

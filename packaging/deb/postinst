@@ -60,6 +60,25 @@ ExecStart=/usr/bin/boxvector web -c /etc/boxvector.yml --listen ${WEB_LISTEN} $W
 EOF
     systemctl daemon-reload >/dev/null 2>&1 || true
   fi
+  # fleet server data of an earlier release lived under boxvector-monitor; the new service and defaults
+  # use boxvector-fleet. Move it once so an upgrade keeps devices, releases and admin users.
+  if [ -n "$2" ]; then
+    if [ -d /var/lib/boxvector-monitor ] && [ ! -e /var/lib/boxvector-fleet ]; then
+      mv /var/lib/boxvector-monitor /var/lib/boxvector-fleet || true
+    fi
+    if [ -d /etc/boxvector-monitor ] && [ ! -e /etc/boxvector-fleet ]; then
+      mv /etc/boxvector-monitor /etc/boxvector-fleet || true
+    fi
+    if getent passwd bvmonitor >/dev/null; then
+      groupmod -n bvfleet bvmonitor 2>/dev/null || true
+      usermod -l bvfleet -s /usr/sbin/nologin bvmonitor 2>/dev/null || true
+      usermod -g bvfleet bvfleet 2>/dev/null || true
+    fi
+    [ -d /var/lib/boxvector-fleet ] && chown -R bvfleet:bvfleet /var/lib/boxvector-fleet 2>/dev/null || true
+    [ -d /etc/boxvector-fleet ] && chown -R bvfleet:bvfleet /etc/boxvector-fleet 2>/dev/null || true
+    [ -e /etc/systemd/system/boxvector-monitor.service ] && \
+      echo "boxvector: boxvector-monitor.service is now boxvector-fleet.service; run systemctl disable --now boxvector-monitor" >&2 || true
+  fi
   if [ -d /run/systemd/system ]; then
     systemctl daemon-reload >/dev/null || true
     systemctl enable --now boxvector-net.service >/dev/null 2>&1 || true

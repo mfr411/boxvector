@@ -1,18 +1,18 @@
 [Unit]
-Description=boxvector central monitor
+Description=boxvector fleet server
 After=network-online.target
 
 [Service]
 Type=simple
-User=bvmonitor
-Group=bvmonitor
-ExecStart=/usr/bin/boxvector monitor --listen 127.0.0.1:8195 --data /var/lib/boxvector-monitor --auth-file /etc/boxvector-monitor/users
+User=bvfleet
+Group=bvfleet
+ExecStart=/usr/bin/boxvector fleet --listen 127.0.0.1:8195 --data /var/lib/boxvector-fleet --auth-file /etc/boxvector-fleet/users
 Restart=on-failure
 RestartSec=5
-StateDirectory=boxvector-monitor
+StateDirectory=boxvector-fleet
 NoNewPrivileges=yes
 ProtectSystem=strict
-ReadWritePaths=/var/lib/boxvector-monitor /etc/boxvector-monitor
+ReadWritePaths=/var/lib/boxvector-fleet /etc/boxvector-fleet
 ProtectHome=yes
 PrivateTmp=yes
 PrivateDevices=yes
