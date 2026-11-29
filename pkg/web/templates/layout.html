@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow"><title>{{.Title}} · boxvector</title>
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg"><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/theme.css"><script src="/static/app.js" defer></script><script src="/static/sort.js" defer></script></head>
 <body class="{{if .User}}app{{else}}guest{{end}}">{{if .User}}
-<header class="top"><a class="brand2" href="/"><img src="/static/favicon.svg" alt="" width="18" height="18"><b>boxvector</b></a>
+<header class="top"><a class="brand2" href="/" title="boxvector" aria-label="boxvector"><img src="/static/favicon.svg" alt="boxvector" width="22" height="22"></a>
 <nav class="menu"><a href="/interfaces"{{if eq .Nav "interfaces"}} class="on"{{end}}>Interfaces</a><a href="/"{{if eq .Nav "peers"}} class="on"{{end}}>Peers</a>{{if .VPP}}<a href="/vpp"{{if eq .Nav "vpp"}} class="on"{{end}}>VPP</a>{{end}}<a href="/routes"{{if eq .Nav "routes"}} class="on"{{end}}>Routes</a><a href="/config"{{if eq .Nav "config"}} class="on"{{end}}>Config</a><a href="/logs"{{if eq .Nav "logs"}} class="on"{{end}}>Logs</a><a href="/traffic"{{if eq .Nav "traffic"}} class="on"{{end}}>Traffic</a><a href="/terminal"{{if eq .Nav "terminal"}} class="on"{{end}}>Terminal</a>
 </nav>
 <div class="acct2"><details><summary>{{.User}}</summary><div class="am"><div class="amh">{{.Router.Hostname}}{{if .Router.ASN}} · AS{{.Router.ASN}}{{end}}</div><form method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="out">Sign out</button></form></div></details></div></header>

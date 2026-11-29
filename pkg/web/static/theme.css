@@ -118,3 +118,18 @@ textarea{scrollbar-width:thin;scrollbar-color:#cfcfd6 transparent}
 .ml .pt td.nm{line-height:1.25}
 .ml .pt td.nm .nbl{margin-top:2px}
 .ed,.snp{border-radius:10px}
+/* interfaces: fluid width instead of fixed 1060px */
+.ift{width:100%;min-width:960px}
+.ift th,.ift td{padding-left:8px;padding-right:8px}
+.ift th.n .rz,.ift th .rz{display:none}
+.tw:has(.ift){overflow-x:auto}
+.brand2{padding-right:6px;margin-right:2px}.brand2 img{display:block}
+/* gutters: one shared edge (24px) */
+header.top,.strip,.ft{padding-left:24px;padding-right:24px}
+.ml .lh,.ml .tools,.ml .fbar,.ml .pt td.nm,.ml .ds2{padding-left:24px}
+.ml .lh,.ml .tools,.ml .fbar,.ml .ds2{padding-right:16px}
+.brand2{margin-right:-6px}
+/* interface flag: status dot instead of the Winbox-style letter */
+.ift td.fl{font-size:0;color:transparent;text-align:center}
+.ift td.fl:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#1f8a4c;vertical-align:middle}
+.ift tr.dis td.fl:before{background:#b8b8c0}
