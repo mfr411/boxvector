@@ -263,6 +263,7 @@ type pending struct {
 	Before  int       `json:"before"`
 	Started time.Time `json:"started"`
 	DpkgOut string    `json:"dpkg_out"`
+	PrevVer string    `json:"prev_ver"` // package version before the patch, for an honest rollback report
 }
 
 // applyPatch installs the release in its own systemd unit (the package's postinst restarts this agent, which would
@@ -284,13 +285,14 @@ func applyPatch(c AgentConf, o Order, cur, cfgPath string) bool {
 	if b, err := os.ReadFile(binPath); err == nil {
 		_ = os.WriteFile(prevFile, b, 0o700)
 	}
-	pj, _ := json.Marshal(pending{Version: o.Version, Before: before, Started: time.Now()})
+	prevVer := strings.TrimSpace(run(5*time.Second, "dpkg-query", "-W", "-f", "${Version}", "boxvector"))
+	pj, _ := json.Marshal(pending{Version: o.Version, Before: before, Started: time.Now(), PrevVer: prevVer})
 	_ = os.WriteFile(pendingFile, pj, 0o600)
 	out := run(6*time.Minute, "systemd-run", "--wait", "--collect", "--quiet", "--pipe",
 		"-E", "DEBIAN_FRONTEND=noninteractive", "dpkg", "--force-confold", "-i", deb)
 	_ = os.Remove(deb)
 	// still alive: the postinst did not restart us, so judge now
-	p := pending{Version: o.Version, Before: before, Started: time.Now(), DpkgOut: out}
+	p := pending{Version: o.Version, Before: before, Started: time.Now(), DpkgOut: out, PrevVer: prevVer}
 	return finishPatch(c, p)
 }
 
@@ -330,7 +332,12 @@ func finishPatch(c AgentConf, p pending) bool {
 		tmp := binPath + ".rollback"
 		if os.WriteFile(tmp, b, 0o755) == nil && os.Rename(tmp, binPath) == nil {
 			run(30*time.Second, "systemctl", "try-restart", "boxvector-web.service")
-			report(c, p.Version, "rolledback", why+"; previous binary restored")
+			msg := why + "; previous binary restored"
+			if p.PrevVer != "" && p.PrevVer != p.Version {
+				// the binary is back, but dpkg still records the failed package: say so instead of hiding it
+				msg += fmt.Sprintf(" (dpkg still lists %s, binary is %s: reinstall the official %s package to realign)", p.Version, p.PrevVer, p.PrevVer)
+			}
+			report(c, p.Version, "rolledback", msg)
 			return true
 		}
 	}
