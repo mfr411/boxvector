@@ -135,7 +135,7 @@ func Serve(opt Options) error {
 			return n
 		},
 	}
-	for _, p := range []string{"login", "peers", "peer_new", "peer_delete", "peer_toggle", "peer_rename", "filterwiz", "peer_comment", "route_new", "templates", "addresses", "route_act", "route_comment", "config", "review", "routes", "logs", "interfaces", "vpp", "terminal", "kroute", "ifedit", "traffic", "account"} {
+	for _, p := range []string{"login", "peers", "peer_new", "peer_delete", "template_edit", "template_delete", "peer_toggle", "peer_rename", "filterwiz", "peer_comment", "route_new", "templates", "addresses", "route_act", "route_comment", "config", "review", "routes", "logs", "interfaces", "vpp", "terminal", "kroute", "ifedit", "traffic", "account"} {
 		s.tpl[p] = template.Must(template.New("").Funcs(funcs).ParseFS(assets, "templates/layout.html", "templates/"+p+".html"))
 	}
 
@@ -149,6 +149,10 @@ func Serve(opt Options) error {
 	mux.HandleFunc("POST /account", s.authed(s.accountPost))
 	mux.HandleFunc("GET /{$}", s.authed(s.peersPage))
 	mux.HandleFunc("GET /templates", s.authed(s.templatesPage))
+	mux.HandleFunc("GET /templates/edit", s.authed(s.templateEditPage))
+	mux.HandleFunc("POST /templates/edit", s.authed(s.templateEditPost))
+	mux.HandleFunc("GET /templates/delete", s.authed(s.templateDeletePage))
+	mux.HandleFunc("POST /templates/delete", s.authed(s.templateDeletePost))
 	mux.HandleFunc("GET /addresses", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/addresses4", http.StatusSeeOther) })
 	mux.HandleFunc("GET /addresses4", s.authed(s.addressesPage("4")))
 	mux.HandleFunc("GET /addresses6", s.authed(s.addressesPage("6")))

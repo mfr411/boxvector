@@ -1,0 +1,10 @@
+{{define "body"}}{{with .Data}}
+<div class="bar"><h2>{{if .New}}Add template{{else}}Edit template{{end}}</h2></div>
+{{if .Err}}<p class="err">{{.Err}}</p>{{end}}
+<form class="frm" method="post" action="/templates/edit"><input type="hidden" name="csrf" value="{{$.CSRF}}">{{if .New}}<input type="hidden" name="new" value="1">{{end}}
+<div class="w"><label for="tn">Name</label> {{if .New}}<input id="tn" name="name" value="{{.Name}}" maxlength="64" autocomplete="off">{{else}}<b>{{.Name}}</b><input type="hidden" name="name" value="{{.Name}}">{{end}}</div>
+<div class="w"><label for="tb">Properties (YAML)</label><textarea id="tb" name="body" rows="14" spellcheck="false" class="mono" style="width:100%">{{.Body}}</textarea></div>
+<p class="w s">Peers using this template pick up the change. Nothing changes until you press Apply.</p>
+<div class="w act"><a class="btn" href="/templates">Cancel</a><button class="pri">Review</button></div>
+</form>
+{{end}}{{end}}

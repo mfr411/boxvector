@@ -1,7 +1,8 @@
 {{define "body"}}{{with .Data}}
+<div class="bar"><h2>Templates</h2><a class="btn pri" href="/templates/edit">Add template</a></div>
 {{if .Err}}<p class="err">{{.Err}}</p>{{end}}
 <div class="tw"><table class="ift"><thead><tr><th>Template</th><th class="n">Properties</th><th>Used by</th><th></th></tr></thead><tbody>
-{{range .Rows}}<tr class="tpr"><td class="nm mono">{{.Name}}</td><td class="n">{{.Props}}</td><td class="s">{{if .Peers}}{{range $i, $p := .Peers}}{{if $i}}, {{end}}{{$p}}{{end}}{{else}}not used{{end}}</td><td class="n"><button type="button" class="btn tpv">View</button></td></tr>
+{{range .Rows}}<tr class="tpr"><td class="nm mono">{{.Name}}</td><td class="n">{{.Props}}</td><td class="s">{{if .Peers}}{{range $i, $p := .Peers}}{{if $i}}, {{end}}{{$p}}{{end}}{{else}}not used{{end}}</td><td class="n"><button type="button" class="btn tpv">View</button> <a class="btn" href="/templates/edit?name={{.Name}}">Edit</a> <a class="btn dng" href="/templates/delete?name={{.Name}}">Remove</a></td></tr>
 <tr class="tpd" hidden><td colspan="4"><pre class="out">{{.YAML}}</pre></td></tr>
 {{else}}<tr><td colspan="4" class="s">No templates in the config.</td></tr>{{end}}
 </tbody></table></div>
