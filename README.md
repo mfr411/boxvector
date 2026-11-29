@@ -314,15 +314,21 @@ Usage:
   boxvector [command]
 
 Available Commands:
+  agent       Heartbeat agent for the fleet server
   birdsh      Lightweight BIRD shell
   completion  Generate the autocompletion script for the specified shell
   config      Export configuration, optionally sanitized with logknife
   dump        Dump configuration
+  fleet       Run the fleet server (heartbeats and patching)
   generate    Generate router configuration
   help        Help about any command
   match       Find common IXPs for a given ASN
+  net-helper  Run the root network helper used by the web UI (needs root)
   optimizer   Start optimization daemon
+  release     Sign and verify release packages (maintainers)
+  simulate    Announce test routes to a running BIRD and check what its filters did
   status      Show protocol status
+  term-helper Run the root terminal helper used by the web UI (needs root)
   version     Show version information
   web         Run the web UI
 

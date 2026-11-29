@@ -594,6 +594,14 @@ Free text, written as a BIRD comment
 |------|---------|------------|
 | string   |       |          |
 
+### `disabled`
+
+Keep the route in the config but do not generate it
+
+| Type | Default | Validation |
+|------|---------|------------|
+| bool   |       |          |
+
 
 ## MRTInstance
 ### `file`
