@@ -240,7 +240,7 @@ Tick these before the box faces the internet.
 - Cookies are HttpOnly + SameSite=Strict (Secure over HTTPS), 60 min idle / 12 h max. CSRF token on every form.
 - Login lockout per IP **and** per username. Strict CSP, no inline scripts, HSTS over TLS, not indexable.
 - The web service runs as `boxvector` in a hardened systemd sandbox (no shadow access, read-only system, memory/CPU caps).
-- **Root terminal:** a small root helper opens the shell. It checks the account password itself (root or sudo/wheel/admin members only) and locks after 5 failures, so a compromised web process alone cannot get root. Every open/close is logged. Idle sessions close after 15 min, max 4 at once. Works over HTTPS or localhost only.
+- **Root terminal:** a small root helper opens the shell for any signed-in admin (root/sudo with server-account login, every listed user with `--file-auth`). There is no second password prompt, so treat web login as root access to the host: keep `--allow-from` tight, use HTTPS, and use strong passwords. The web session expires after 30 minutes idle. Every open/close is logged. Idle shells close after 15 min, max 4 at once. Works over HTTPS or localhost only.
 - Plain HTTP on a non-loopback address is refused unless `--allow-public`.
 </details>
 

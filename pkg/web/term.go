@@ -91,19 +91,14 @@ func (s *server) termPage(w http.ResponseWriter, r *http.Request, sess *session)
 			c.Close()
 		}
 	}
-	s.render(w, "terminal", ctxPage{Title: "Terminal", Nav: "terminal", User: sess.user, CSRF: sess.csrf, Data: map[string]any{"Msg": msg, "Account": s.termDefaultAccount(sess)}})
+	s.render(w, "terminal", ctxPage{Title: "Terminal", Nav: "terminal", User: sess.user, CSRF: sess.csrf, Data: map[string]any{"Msg": msg}})
 }
 
 func (s *server) termNew(w http.ResponseWriter, r *http.Request, sess *session) {
 	if !s.termGate(w, r, sess, "") {
 		return
 	}
-	if r.PostFormValue("password") == "" {
-		http.Error(w, "password required", http.StatusForbidden)
-		return
-	}
-	resp, err := s.termClient().PostForm("http://helper/new", url.Values{"cols": {r.PostFormValue("cols")}, "rows": {r.PostFormValue("rows")},
-		"user": {termAccount(r, sess.user)}, "password": {r.PostFormValue("password")}})
+	resp, err := s.termClient().PostForm("http://helper/new", url.Values{"cols": {r.PostFormValue("cols")}, "rows": {r.PostFormValue("rows")}})
 	if err != nil {
 		http.Error(w, "terminal helper unavailable", http.StatusBadGateway)
 		return
@@ -169,13 +164,4 @@ func (s *server) termForward(path string, fields ...string) handler {
 		}
 		w.WriteHeader(resp.StatusCode)
 	}
-}
-
-// termAccount is the system account whose password confirms the terminal. It defaults to the
-// signed-in user; a file-auth web user can name a root/sudo account instead.
-func termAccount(r *http.Request, def string) string {
-	if u := strings.TrimSpace(r.PostFormValue("user")); u != "" && len(u) <= 32 {
-		return u
-	}
-	return def
 }

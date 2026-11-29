@@ -198,7 +198,7 @@ Cara akses lain: bind ke loopback dengan `--listen 127.0.0.1:8180` lalu pakai SS
 | **Routes** | cari IP, prefix, atau origin AS |
 | **Interfaces** | alamat, VLAN, bridge. Perubahan berisiko di-rollback setelah 60 detik kalau tidak dikonfirmasi |
 | **Traffic**, **VPP** | rate per interface, status dan pengaturan VPP |
-| **Terminal** | shell root di browser (butuh password root/sudo, lihat di bawah) |
+| **Terminal** | shell root di browser untuk admin yang sudah login (tanpa password kedua, lihat di bawah) |
 | **Logs** | siapa menerapkan apa dan kapan |
 
 Setiap apply mengambil snapshot dulu (50 terakhir disimpan). Kalau generate atau validasi gagal, config sebelumnya kembali dan BIRD tidak tersentuh.
@@ -238,7 +238,7 @@ Centang semua sebelum box tersambung ke internet.
 - Cookie HttpOnly + SameSite=Strict (Secure lewat HTTPS), idle 60 menit / maksimal 12 jam. Token CSRF di setiap form.
 - Lockout login per IP **dan** per username. CSP ketat, tanpa inline script, HSTS lewat TLS, tidak terindeks mesin pencari.
 - Service web berjalan sebagai `boxvector` dalam sandbox systemd (tanpa akses shadow, sistem read-only, batas memori/CPU).
-- **Terminal root:** helper kecil berjalan sebagai root dan membuka shell. Helper memeriksa password akun sendiri (hanya root atau anggota sudo/wheel/admin) dan mengunci setelah 5 kegagalan, jadi proses web yang dibobol saja tidak cukup untuk jadi root. Setiap buka/tutup tercatat. Sesi idle ditutup setelah 15 menit, maksimal 4 sekaligus. Hanya lewat HTTPS atau localhost.
+- **Terminal root:** helper kecil berjalan sebagai root dan membuka shell untuk admin yang sudah login (root/sudo pada login akun server, semua user di `--file-auth`). Tidak ada password kedua, jadi login web sama dengan akses root ke host: batasi `--allow-from`, pakai HTTPS, dan password kuat. Sesi web habis setelah 30 menit tanpa aktivitas. Setiap buka/tutup tercatat. Shell idle ditutup setelah 15 menit, maksimal 4 sekaligus. Hanya lewat HTTPS atau localhost.
 - HTTP polos di alamat non-loopback ditolak kecuali dengan `--allow-public`.
 </details>
 

@@ -42,9 +42,8 @@ type termSess struct {
 }
 
 type termHelper struct {
-	mu    sync.Mutex
-	m     map[string]*termSess
-	fails map[string][]time.Time // user -> recent bad passwords
+	mu sync.Mutex
+	m  map[string]*termSess
 }
 
 func ioctl(fd uintptr, req, arg uintptr) error {
@@ -194,7 +193,7 @@ func RunTermHelper(sock string) error {
 		_ = os.Chown(sock, 0, gid)
 	}
 	_ = os.Chmod(sock, 0o660)
-	t := &termHelper{m: map[string]*termSess{}, fails: map[string][]time.Time{}}
+	t := &termHelper{m: map[string]*termSess{}}
 	go func() { // idle / finished cleanup
 		for range time.Tick(30 * time.Second) {
 			t.mu.Lock()
@@ -220,12 +219,8 @@ func RunTermHelper(sock string) error {
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": msg})
 	}
 	mux.HandleFunc("POST /new", func(w http.ResponseWriter, r *http.Request) {
-		// The helper (root) checks the account itself, so a compromised web process cannot
-		// open a root shell without knowing the password of root or a sudo user.
-		if code, msg := t.authorize(r.FormValue("user"), r.FormValue("password")); code != 0 {
-			jerr(w, code, msg)
-			return
-		}
+		// No password here by design: the web service has already required a signed-in admin
+		// session, HTTPS and the IP allowlist. The socket is only reachable by the web user.
 		c, _ := strconv.Atoi(r.FormValue("cols"))
 		ro, _ := strconv.Atoi(r.FormValue("rows"))
 		s, err := t.newSess(c, ro)
