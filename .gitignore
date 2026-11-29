@@ -13,3 +13,13 @@ tests/bird-matrix/v*
 
 # Editors
 .idea/
+
+# OS / local
+.DS_Store
+*.swp
+*~
+*.bak
+*.orig
+*.deb
+*.sig
+.vscode/

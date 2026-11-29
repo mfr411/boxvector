@@ -13,17 +13,18 @@ boxvector relies on Go's [testing](https://pkg.go.dev/testing) package. All new 
 ## Repository layout
 
 ```
-cmd/              CLI commands (cobra): generate, web, agent, monitor, ...
+cmd/              CLI commands (cobra): generate, web, fleet, agent, ...
 pkg/
   config/         config schema (YAML)          process/    load + validate + generate
   embed/          BIRD templates                bird/       birdc client, version checks
   web/            web UI (Go handlers, templates/, static/)
-  monitor/        fleet monitor + agent         irr/ peeringdb/ optimizer/ ...
+  fleet/          fleet server + agent          irr/ peeringdb/ optimizer/ ...
 packaging/
   deb/            .deb build script + maintainer scripts
   systemd/        service units
   examples/       default config + nginx example
 docs/             vpp.md (hand-written), cli.md + configuration.md (generated: make docs)
+site/             static site generator for boxvector.co (build.py)
 tests/            fixtures and the BIRD version matrix
 install.sh        one-shot installer (BIRD, boxvector, optional VPP/web)
 ```

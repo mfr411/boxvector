@@ -1,10 +1,10 @@
 name: Docs
 
 # Keeps README.md (CLI block), docs/cli.md and docs/configuration.md in sync
-# with the code: regenerate on every push to dev and commit if anything changed.
+# with the code: regenerate on every push to main and commit if anything changed.
 on:
   push:
-    branches: [dev]
+    branches: [main]
     paths: ["**.go", "go.mod", "README.md", "docs/generate.sh"]
   workflow_dispatch:
 
