@@ -76,7 +76,7 @@ Flags:
       --auth-file string   user file (user:bcrypt per line, mode 600) (default "/etc/boxvector/web.users")
       --file-auth          sign in with --auth-file users (bcrypt) instead of the server accounts
   -h, --help               help for web
-      --listen string      listen address (host:port) (default "0.0.0.0:6969")
+      --listen string      listen address (host:port); use 0.0.0.0:6969 together with --allow-from to expose it (default "127.0.0.1:6969")
       --state-dir string   directory for snapshots and history (default "/var/lib/boxvector")
       --tls-cert string    TLS certificate file (enables HTTPS)
       --tls-key string     TLS key file

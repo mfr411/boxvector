@@ -38,8 +38,15 @@ if [ "$1" = configure ]; then
   fi
   # Web login: users in /etc/boxvector/web.users (bcrypt). Hosts that never created one keep the
   # old server-account login through a drop-in, so an upgrade cannot lock anyone out.
+  # The default bind is now loopback. An upgrade of a host without /etc/boxvector/web.env keeps the old public
+  # bind (so nobody loses access) and says so; a fresh install is loopback-only and gets no legacy login.
+  if [ -n "$2" ] && [ ! -e /etc/boxvector/web.env ]; then
+    printf '# Kept from an earlier boxvector: the web UI listens on all addresses.\n# Narrow it: WEB_LISTEN=127.0.0.1:6969, or add WEB_ARGS=--allow-from <cidr>[,<cidr>]\nWEB_LISTEN=0.0.0.0:6969\nWEB_ARGS=\n' > /etc/boxvector/web.env
+    chown boxvector:boxvector /etc/boxvector/web.env; chmod 0640 /etc/boxvector/web.env
+    echo "boxvector: the web UI still listens on 0.0.0.0:6969 (unchanged). Restrict it in /etc/boxvector/web.env (WEB_LISTEN / WEB_ARGS=--allow-from ...)." >&2
+  fi
   D=/etc/systemd/system/boxvector-web.service.d
-  if [ ! -s /etc/boxvector/web.users ] && [ -d /run/systemd/system ]; then
+  if [ -n "$2" ] && [ ! -s /etc/boxvector/web.users ] && [ -d /run/systemd/system ]; then
     mkdir -p "$D"
     cat > "$D/legacy-auth.conf" <<'EOF'
 # Written by the boxvector package because /etc/boxvector/web.users has no user yet: the web UI
@@ -49,7 +56,7 @@ if [ "$1" = configure ]; then
 [Service]
 SupplementaryGroups=bird shadow
 ExecStart=
-ExecStart=/usr/bin/boxvector web -c /etc/boxvector.yml --listen 0.0.0.0:6969 --state-dir /var/lib/boxvector/web --tls-cert /etc/boxvector/tls/web.crt --tls-key /etc/boxvector/tls/web.key --auth-file /etc/boxvector/web.users
+ExecStart=/usr/bin/boxvector web -c /etc/boxvector.yml --listen ${WEB_LISTEN} $WEB_ARGS --state-dir /var/lib/boxvector/web --tls-cert /etc/boxvector/tls/web.crt --tls-key /etc/boxvector/tls/web.key --auth-file /etc/boxvector/web.users
 EOF
     systemctl daemon-reload >/dev/null 2>&1 || true
   fi

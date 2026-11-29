@@ -29,7 +29,7 @@ var (
 )
 
 func init() {
-	webCmd.Flags().StringVar(&webListen, "listen", "0.0.0.0:6969", "listen address (host:port)")
+	webCmd.Flags().StringVar(&webListen, "listen", "127.0.0.1:6969", "listen address (host:port); use 0.0.0.0:6969 together with --allow-from to expose it")
 	webCmd.Flags().StringVar(&webStateDir, "state-dir", "/var/lib/boxvector", "directory for snapshots and history")
 	webCmd.Flags().StringVar(&webTLSCert, "tls-cert", "", "TLS certificate file (enables HTTPS)")
 	webCmd.Flags().StringVar(&webTLSKey, "tls-key", "", "TLS key file")
