@@ -230,3 +230,6 @@ body.app{display:block;overflow:hidden}
 .out2 textarea{width:100%;box-sizing:border-box;font:12px Consolas,"DejaVu Sans Mono",monospace;border:1px solid var(--ln,rgba(0,0,0,.12));border-radius:5px;padding:8px;resize:vertical}
 .out2 h3{margin:12px 0 4px;font-size:13px;font-weight:500}
 .out2 h3 .s{font-weight:400}
+
+.side .menu a.sub{gap:8px;padding-left:30px}.side .menu a.sub .ic{opacity:.75;flex:none}
+.side .menu a.sub span{white-space:nowrap}

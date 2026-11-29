@@ -42,16 +42,9 @@ function ipl(x){var fl=[];if(!x.dis)fl.push('UP');if(x.up)fl.push('LOWER_UP');el
   x.v4.forEach(function(a){o+='    inet '+a+'\n'});x.v6.forEach(function(a){o+='    inet6 '+a+'\n'});
   o+='    RX: bytes '+x.rx+'  packets '+x.rxk+'  errors '+x.rxe+'  dropped '+x.rxd+'\n    TX: bytes '+x.tx+'  packets '+x.txk+'  errors '+x.txe+'  dropped '+x.txd+'\n';return o}
 var graphUp=null;
-function graph(x){var W=560,H=150,P=34,hs=hist[x.n]||[];
-  if(hs.length<2)return '<div class="gwait">Collecting samples... (one every 2 seconds)</div>';
-  var mx=1;hs.forEach(function(p){mx=Math.max(mx,p.tx,p.rx)});
-  var u=mx>=1e9?[1e9,'Gbps']:mx>=1e6?[1e6,'Mbps']:mx>=1e3?[1e3,'kbps']:[1,'bps'];
-  var top=mx/u[0],nice=top<=1?1:top<=2?2:top<=5?5:top<=10?10:top<=20?20:top<=50?50:top<=100?100:top<=200?200:top<=500?500:1000,M=nice*u[0],n=hs.length,w=W-P-6,h=H-18;
-  function pts(k){return hs.map(function(p,i){return (P+(i/(n-1))*w).toFixed(1)+','+(4+h-(p[k]/M)*h).toFixed(1)}).join(' ')}
-  function area(k){return 'M'+P+','+(4+h)+' L'+pts(k).split(' ').join(' L')+' L'+(P+w)+','+(4+h)+' Z'}
-  var g='';for(var i=0;i<=4;i++){var y=4+h-(i/4)*h;g+='<line x1="'+P+'" x2="'+(P+w)+'" y1="'+y+'" y2="'+y+'" class="gl"/><text x="'+(P-4)+'" y="'+(y+3)+'" class="gt" text-anchor="end">'+(nice*i/4).toFixed(nice<4?1:0)+'</text>'}
-  var last=hs[n-1];
-  return '<svg viewBox="0 0 '+W+' '+H+'" class="gsv" preserveAspectRatio="none">'+g+'<path d="'+area('rx')+'" class="ga rx"/><path d="'+area('tx')+'" class="ga tx"/><polyline points="'+pts('rx')+'" class="gp rx"/><polyline points="'+pts('tx')+'" class="gp tx"/><text x="'+(P)+'" y="'+(H-3)+'" class="gt">'+Math.round((hs[n-1].t-hs[0].t)/1000)+' s ago</text><text x="'+(P+w)+'" y="'+(H-3)+'" class="gt" text-anchor="end">now</text></svg><div class="glg"><span><i class="rx"></i>Rx '+bps(last.rx)+'</span><span><i class="tx"></i>Tx '+bps(last.tx)+'</span><span class="u">scale '+nice+' '+u[1]+'</span></div>'}
+function graph(x){var r=x.r||{tx:0,rx:0,txp:0,rxp:0};
+  function row(k,v){return '<tr><td>'+k+'</td><td class="mono">'+v+'</td></tr>'}
+  return '<table class="ift"><tbody>'+row('Rx rate',bps(r.rx))+row('Tx rate',bps(r.tx))+row('Rx packets/s',r.rxp)+row('Tx packets/s',r.txp)+row('Rx total',x.rx+' B · '+x.rxk+' packets')+row('Tx total',x.tx+' B · '+x.txk+' packets')+row('Rx errors / dropped',x.rxe+' / '+x.rxd)+row('Tx errors / dropped',x.txe+' / '+x.txd)+'</tbody></table>'}
 function open_(n){var x=data.filter(function(d){return d.n===n})[0];if(!x)return;
   var tab=0;
   dlg.innerHTML='<div class="wt">Interface '+esc(x.n)+'<b id="dx">✕</b></div><div class="bd"><div class="bl"><div class="dtabs"><span class="on" id="t0">General</span><span id="t1">Traffic</span><span id="t2">ip link</span></div><div class="pn" id="pn"></div></div><div class="br"><button class="pb" id="dok">OK</button></div></div><div class="ds"><span id="dst"></span><span style="margin-left:auto">live from kernel · read-only</span></div>';

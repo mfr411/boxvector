@@ -7,7 +7,7 @@ import (
 	"net/url"
 )
 
-// Traffic page: per-host live rates (iftop style). Sampling happens in the root helper; the web
+// IPTraf page: per-host live rates (iftop style). Sampling happens in the root helper; the web
 // service only checks the session (root/sudo) and relays.
 
 func (s *server) trafficPage(w http.ResponseWriter, r *http.Request, sess *session) {
@@ -15,7 +15,7 @@ func (s *server) trafficPage(w http.ResponseWriter, r *http.Request, sess *sessi
 		http.Error(w, "forbidden", http.StatusForbidden)
 		return
 	}
-	s.render(w, "traffic", ctxPage{Title: "Traffic", Nav: "traffic", User: sess.user, CSRF: sess.csrf, Data: map[string]any{"Devs": sysIfaces()}})
+	s.render(w, "traffic", ctxPage{Title: "IPTraf", Nav: "traffic", User: sess.user, CSRF: sess.csrf, Data: map[string]any{"Devs": sysIfaces()}})
 }
 
 func (s *server) trafficAPI(w http.ResponseWriter, r *http.Request, sess *session) {

@@ -11,7 +11,7 @@ function draw(){
   var w=q.value.trim().toLowerCase(),fm=f.value,h='',c=0;
   rows.forEach(function(r){
     if(fm&&r.fam!==fm)return;if(w&&(r.a+' '+r.n).toLowerCase().indexOf(w)<0)return;c++;
-    h+='<tr data-a="'+esc(r.a)+'" data-n="'+esc(r.n)+'" class="'+(r.up?'':'dis')+(sel&&sel.a===r.a&&sel.n===r.n?' sel':'')+'"><td class="nm mono">'+esc(r.a)+'</td><td>'+esc(r.n)+'</td><td>IPv'+r.fam+'</td><td>'+(r.up?'running':'down')+'</td></tr>'});
+    h+='<tr data-a="'+esc(r.a)+'" data-n="'+esc(r.n)+'" class="'+(r.up?'':'dis')+(sel&&sel.a===r.a&&sel.n===r.n?' sel':'')+'"><td class="nm mono">'+esc(r.a)+'</td><td>'+esc(r.n)+'</td><td>'+(r.up?'running':'down')+'</td></tr>'});
   tb.innerHTML=h||'<tr><td colspan="4" class="s">No addresses.</td></tr>';cn.textContent=c+' items';rm.disabled=!(sel&&can);
 }
 function load(){fetch('/api/ifaces',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){rows=build(j.ifaces||j||[]);draw()}).catch(function(){})}
@@ -24,5 +24,5 @@ add.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropa
 rm.onclick=function(){if(sel)open('/ifaces/act?op=deladdr&dev='+encodeURIComponent(sel.n)+'&addr='+encodeURIComponent(sel.a),'remove address · '+sel.n)};
 document.getElementById('ifok').onclick=function(){post('confirm').then(function(r){if(r.error)alert(r.error);status()})};
 document.getElementById('ifrv').onclick=function(){if(confirm('Revert the pending change now?'))post('revert').then(function(r){if(r.error)alert(r.error);status()})};
-q.oninput=draw;f.onchange=draw;load();status();setInterval(load,3000);setInterval(status,3000);setInterval(ban,1000);
+q.oninput=draw;load();status();setInterval(load,3000);setInterval(status,3000);setInterval(ban,1000);
 })();
