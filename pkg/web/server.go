@@ -131,7 +131,7 @@ func Serve(opt Options) error {
 			return n
 		},
 	}
-	for _, p := range []string{"login", "peers", "peer_new", "peer_delete", "peer_toggle", "peer_comment", "route_new", "templates", "addresses", "route_act", "route_comment", "config", "review", "routes", "logs", "interfaces", "vpp", "terminal", "kroute", "ifedit", "traffic", "account"} {
+	for _, p := range []string{"login", "peers", "peer_new", "peer_delete", "peer_toggle", "peer_rename", "peer_comment", "route_new", "templates", "addresses", "route_act", "route_comment", "config", "review", "routes", "logs", "interfaces", "vpp", "terminal", "kroute", "ifedit", "traffic", "account"} {
 		s.tpl[p] = template.Must(template.New("").Funcs(funcs).ParseFS(assets, "templates/layout.html", "templates/"+p+".html"))
 	}
 
@@ -175,6 +175,8 @@ func Serve(opt Options) error {
 	mux.HandleFunc("POST /peers/edit", s.authed(s.peerEditPost))
 	mux.HandleFunc("GET /peers/delete", s.authed(s.peerDeletePage))
 	mux.HandleFunc("POST /peers/delete", s.authed(s.peerDeletePost))
+	mux.HandleFunc("GET /peers/rename", s.authed(s.peerRenamePage))
+	mux.HandleFunc("POST /peers/rename", s.authed(s.peerRenamePost))
 	mux.HandleFunc("GET /peers/toggle", s.authed(s.peerTogglePage))
 	mux.HandleFunc("POST /peers/toggle", s.authed(s.peerTogglePost))
 	mux.HandleFunc("GET /peers/comment", s.authed(s.peerCommentPage))
@@ -825,13 +827,17 @@ func (s *server) configPage(w http.ResponseWriter, r *http.Request, sess *sessio
 }
 
 func (s *server) review(w http.ResponseWriter, sess *session, cur, cand, what string) {
+	s.reviewX(w, sess, cur, cand, what, "", "")
+}
+
+func (s *server) reviewX(w http.ResponseWriter, sess *session, cur, cand, what, from, to string) {
 	diff := Diff(cur, cand, 3)
 	out, ok := "", true
 	if diff != nil {
 		out, ok = s.store.Validate(cand)
 	}
 	s.render(w, "review", ctxPage{Title: "Review", Nav: "config", User: sess.user, CSRF: sess.csrf,
-		Data: map[string]any{"What": what, "Diff": diff, "Out": out, "OK": ok, "Cand": cand}})
+		Data: map[string]any{"What": what, "Diff": diff, "Out": out, "OK": ok, "Cand": cand, "From": from, "To": to}})
 }
 
 func (s *server) reviewPost(w http.ResponseWriter, r *http.Request, sess *session) {
@@ -866,7 +872,12 @@ func (s *server) applyPost(w http.ResponseWriter, r *http.Request, sess *session
 	if strings.HasPrefix(what, "Restore") {
 		action = "rollback"
 	}
-	ev := s.store.Apply(sess.user, cand, action)
+	var ev Event
+	if from, to := strings.TrimSpace(r.PostFormValue("from")), strings.TrimSpace(r.PostFormValue("to")); from != "" && to != "" {
+		ev = s.applyRename(sess.user, cand, from)
+	} else {
+		ev = s.store.Apply(sess.user, cand, action)
+	}
 	s.render(w, "logs", ctxPage{Title: "Logs", Nav: "logs", User: sess.user, CSRF: sess.csrf,
 		Data: map[string]any{"Events": s.store.History(50), "Flash": ev}})
 }

@@ -1,0 +1,9 @@
+{{define "body"}}{{with .Data}}
+<div class="bar"><h2>Rename peer</h2></div>
+{{if .Err}}<p class="err">{{.Err}}</p>{{end}}
+<form class="frm" method="post" action="/peers/rename"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="name" value="{{.Name}}">
+<p class="w">Rename <b>{{.Name}}</b>. This is not a live edit: the peer is disabled and applied first, so its session goes down and the routes learned from it are flushed. Then the new name is applied and the session is established again. Expect a short outage for this peer.</p>
+<label class="w">New name<input name="to" value="{{.To}}" autocomplete="off" required></label>
+<div class="w act"><a class="btn" href="/">Cancel</a><button class="pri dng">Review</button></div>
+</form>
+{{end}}{{end}}

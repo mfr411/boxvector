@@ -67,6 +67,7 @@ btn.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey)ret
 window.bvOpen=open_;
 window.bvDeletePeer=function(name){open_('/peers/delete?name='+encodeURIComponent(name),'delete peer · '+name,'/peers/delete')};
 window.bvTogglePeer=function(name,to){open_('/peers/toggle?name='+encodeURIComponent(name)+'&to='+to,to+' peer · '+name,'/peers/toggle')};
+window.bvRenamePeer=function(name){open_('/peers/rename?name='+encodeURIComponent(name),'rename peer · '+name,'/peers/rename')};
 window.bvCommentPeer=function(name){open_('/peers/comment?name='+encodeURIComponent(name),'comment · '+name,'/peers/comment')};
 window.bvEditPeer=function(name){open_('/peers/edit?name='+encodeURIComponent(name),'edit peer · '+name,'/peers/edit')};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fw&&document.activeElement&&fw.contains(document.activeElement))close_()});

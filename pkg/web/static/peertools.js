@@ -2,15 +2,16 @@
 // the review dialog, nothing is applied without Apply); Filter opens a WinBox-style filter bar.
 (function(){
 var tb=document.querySelector('#peers tbody');if(!tb)return;
-var $=function(i){return document.getElementById(i)},rm=$('tb-rm'),en=$('tb-en'),di=$('tb-dis'),cm=$('tb-cm'),fl=$('tb-fl'),bar=$('fbar'),rows=$('frows');
+var $=function(i){return document.getElementById(i)},rm=$('tb-rm'),rn=$('tb-rn'),en=$('tb-en'),di=$('tb-dis'),cm=$('tb-cm'),fl=$('tb-fl'),bar=$('fbar'),rows=$('frows');
 function cur(){return tb.querySelector('tr.sel')}
 function sync(){var r=cur(),on=r&&r.dataset.nm,off=r&&r.dataset.off==='1';
-  rm.disabled=!on;cm.disabled=!on;en.disabled=!on||!off;di.disabled=!on||off}
+  rm.disabled=!on;if(rn)rn.disabled=!on;cm.disabled=!on;en.disabled=!on||!off;di.disabled=!on||off}
 tb.addEventListener('click',function(){setTimeout(sync,0)});sync();
 function nm(){var r=cur();return r?r.dataset.nm:''}
 rm.onclick=function(){if(nm()&&window.bvDeletePeer)window.bvDeletePeer(nm())};
 en.onclick=function(){if(nm()&&window.bvTogglePeer)window.bvTogglePeer(nm(),'enable')};
 di.onclick=function(){if(nm()&&window.bvTogglePeer)window.bvTogglePeer(nm(),'disable')};
+if(rn)rn.onclick=function(){if(nm()&&window.bvRenamePeer)window.bvRenamePeer(nm())};
 cm.onclick=function(){if(nm()&&window.bvCommentPeer)window.bvCommentPeer(nm())};
 // ---- filter bar ----
 var F=[['Name','nm'],['Neighbor','nb'],['AS','as'],['State','st'],['Comment','desc']],O=[['contains','c'],['does not contain','n'],['is','i'],['is not','x']];
