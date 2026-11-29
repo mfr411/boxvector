@@ -308,5 +308,47 @@ func RunNetHelper(sock string) error {
 	mux.HandleFunc("GET /vppif", vm.status)
 	mux.HandleFunc("GET /iface", im.status)
 	fmt.Fprintf(os.Stderr, "boxvector net helper on %s\n", sock)
-	return (&http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}).Serve(ln)
+	allowed := map[uint32]bool{0: true}
+	if u, err := user.Lookup("boxvector"); err == nil {
+		if id, err := strconv.ParseUint(u.Uid, 10, 32); err == nil {
+			allowed[uint32(id)] = true
+		}
+	}
+	return (&http.Server{
+		Handler:           guardPeer(mux, allowed),
+		ReadHeaderTimeout: 10 * time.Second,
+		ConnContext:       peerContext,
+	}).Serve(ln)
+}
+
+type peerKey struct{}
+
+// peerContext records the kernel-verified uid of the process on the other end of the unix socket.
+func peerContext(ctx context.Context, c net.Conn) context.Context {
+	uid := ^uint32(0)
+	if uc, ok := c.(*net.UnixConn); ok {
+		if rc, err := uc.SyscallConn(); err == nil {
+			_ = rc.Control(func(fd uintptr) {
+				if cred, err := syscall.GetsockoptUcred(int(fd), syscall.SOL_SOCKET, syscall.SO_PEERCRED); err == nil {
+					uid = cred.Uid
+				}
+			})
+		}
+	}
+	return context.WithValue(ctx, peerKey{}, uid)
+}
+
+// guardPeer lets only root and the boxvector service user talk to the helper, even if the socket mode or group
+// membership is loosened, and caps request bodies.
+func guardPeer(next http.Handler, allowed map[uint32]bool) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		uid, _ := r.Context().Value(peerKey{}).(uint32)
+		if !allowed[uid] {
+			fmt.Fprintf(os.Stderr, "net helper: refused caller uid %d\n", int32(uid))
+			http.Error(w, `{"error":"forbidden"}`, http.StatusForbidden)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		next.ServeHTTP(w, r)
+	})
 }

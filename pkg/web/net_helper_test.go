@@ -3,6 +3,10 @@
 package web
 
 import (
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -62,5 +66,38 @@ func TestGWCovered(t *testing.T) {
 	c.Addrs = []string{"10.2.2.2/24"}
 	if gwCovered(c) {
 		t.Fatal("gateway no longer covered")
+	}
+}
+
+func TestGuardPeer(t *testing.T) {
+	h := guardPeer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, err := io.ReadAll(r.Body)
+		if err != nil {
+			http.Error(w, "big", 413)
+			return
+		}
+		w.WriteHeader(200)
+	}), map[uint32]bool{0: true, 995: true})
+	do := func(uid uint32, body string) int {
+		r := httptest.NewRequest("POST", "/route", strings.NewReader(body))
+		r = r.WithContext(context.WithValue(r.Context(), peerKey{}, uid))
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	if c := do(0, "x"); c != 200 {
+		t.Fatalf("root: %d", c)
+	}
+	if c := do(995, "x"); c != 200 {
+		t.Fatalf("service user: %d", c)
+	}
+	if c := do(1000, "x"); c != 403 {
+		t.Fatalf("other user: %d", c)
+	}
+	if c := do(^uint32(0), "x"); c != 403 {
+		t.Fatalf("unknown peer: %d", c)
+	}
+	if c := do(0, strings.Repeat("a", 70<<10)); c != 413 {
+		t.Fatalf("oversize body: %d", c)
 	}
 }
