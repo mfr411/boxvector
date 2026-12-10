@@ -2,7 +2,7 @@
 // the review dialog, nothing is applied without Apply); Filter opens a WinBox-style filter bar.
 (function(){
 var tb=document.querySelector('#peers tbody');if(!tb)return;
-var $=function(i){return document.getElementById(i)},rm=$('tb-rm'),rn=$('tb-rn'),en=$('tb-en'),di=$('tb-dis'),cm=$('tb-cm'),fl=$('tb-fl'),bar=$('fbar'),rows=$('frows');
+var $=function(i){return document.getElementById(i)},rm=$('tb-rm'),rn=$('tb-rn'),en=$('tb-en'),di=$('tb-dis'),cm=$('tb-cm'),fl=$('tb-fl')||$('pfl'),pf=$('pfl'),bar=$('fbar'),rows=$('frows');
 function cur(){return tb.querySelector('tr.sel')}
 function sync(){var r=cur(),on=r&&r.dataset.nm,off=r&&r.dataset.off==='1';
   rm.disabled=!on;if(rn)rn.disabled=!on;cm.disabled=!on;en.disabled=!on||!off;di.disabled=!on||off}
@@ -27,8 +27,8 @@ function run(){var cs=[].map.call(rows.children,function(d){return[d.querySelect
   [].forEach.call(tb.rows,function(r){if(!r.dataset.n)return;t++;var ok=cs.every(function(c){return hit(r,c[0],c[1],c[2])});r.dataset.fx=ok?'':'1';n++});
   document.dispatchEvent(new Event('bvrefilter'))}
 // peers.js hides rows by its own Find box; combine both by re-hiding rows we filtered out
-function show(on){bar.hidden=!on;fl.setAttribute('aria-pressed',on?'true':'false');fl.classList.toggle('on',on);if(on&&!rows.children.length)add()}
-fl.onclick=function(){show(bar.hidden)};
+function show(on){bar.hidden=!on;[$('tb-fl'),pf].forEach(function(b){if(b){b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on)}});if(on&&!rows.children.length)add()}
+[$('tb-fl'),pf].forEach(function(b){if(b)b.onclick=function(){show(bar.hidden)}});
 $('fgo').onclick=run;
 $('fclr').onclick=function(){rows.innerHTML='';add();[].forEach.call(tb.rows,function(r){delete r.dataset.fx});document.dispatchEvent(new Event('bvrefilter'))};
 })();
