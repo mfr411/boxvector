@@ -129,11 +129,20 @@ func SetPassword(file, user, password string) error {
 			_ = os.Chown(tmp, uid, gid)
 		}
 	}
-	return os.Rename(tmp, file)
+	if err := os.Rename(tmp, file); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
 }
 
 // keepOwner gives tmp the owner and group of the file it replaces (best effort, only root can do this).
 func keepOwner(tmp string, st os.FileInfo) {
+	// Not root (the web service as user boxvector): tmp is already ours, the file keeps its owner, and the
+	// systemd SystemCallFilter (~@privileged) kills the process with SIGSYS on chown, losing the change.
+	if os.Geteuid() != 0 {
+		return
+	}
 	if sys, ok := st.Sys().(*syscall.Stat_t); ok {
 		_ = os.Chown(tmp, int(sys.Uid), int(sys.Gid))
 	}

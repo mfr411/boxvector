@@ -34,3 +34,18 @@ func TestSetPasswordKeepsOwner(t *testing.T) {
 		t.Fatalf("mode %v", st.Mode().Perm())
 	}
 }
+
+// Regression: the web service runs as a non-root user under a seccomp filter that kills the process on chown
+// (SIGSYS), which lost every password changed from the UI. keepOwner must be a no-op when not root.
+func TestKeepOwnerNoopWhenNotRoot(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("only meaningful for a non-root process")
+	}
+	f := filepath.Join(t.TempDir(), "web.users")
+	if err := SetPassword(f, "admin", "a-long-enough-password"); err != nil {
+		t.Fatal(err)
+	}
+	if err := SetPassword(f, "admin", "another-long-password"); err != nil {
+		t.Fatal(err)
+	}
+}
