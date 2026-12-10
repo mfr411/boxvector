@@ -128,6 +128,7 @@ func listIfaces() []ifaceInfo {
 		}
 		out = append(out, fi)
 	}
+	out = vppOverlay(out)
 	sort.Slice(out, func(i, j int) bool { return out[i].Index < out[j].Index })
 	return out
 }
