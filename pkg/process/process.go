@@ -474,14 +474,15 @@ func Load(configBlob []byte) (*config.Config, error) {
 
 	// Parse RTR server
 	if c.RTRServer != "" {
-		rtrServerParts := strings.Split(c.RTRServer, ":")
-		if len(rtrServerParts) != 2 {
-			log.Fatalf("Invalid rtr-server '%s' format should be host:port", rtrServerParts)
-		}
-		c.RTRServerHost = rtrServerParts[0]
-		rtrServerPort, err := strconv.Atoi(rtrServerParts[1])
+		// host:port, or [v6addr]:port for IPv6 literals
+		rtrHost, rtrPort, err := net.SplitHostPort(c.RTRServer)
 		if err != nil {
-			log.Fatalf("Invalid RTR server port %s", rtrServerParts[1])
+			log.Fatalf("Invalid rtr-server '%s' format should be host:port or [ipv6]:port", c.RTRServer)
+		}
+		c.RTRServerHost = rtrHost
+		rtrServerPort, err := strconv.Atoi(rtrPort)
+		if err != nil {
+			log.Fatalf("Invalid RTR server port %s", rtrPort)
 		}
 		c.RTRServerPort = rtrServerPort
 	}

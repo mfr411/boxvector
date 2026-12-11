@@ -214,6 +214,7 @@ protocol rpki {
   roa6 { table rpki6; };
 
   transport tcp;
+  max version 1;
   remote "{{ Q .RTRServerHost }}" port {{ .RTRServerPort }};
 
   retry keep 90;
