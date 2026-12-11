@@ -214,7 +214,7 @@ protocol rpki {
   roa6 { table rpki6; };
 
   transport tcp;
-{{- if or (ge .BIRDMajor 3) (and (eq .BIRDMajor 2) (ge .BIRDMinor 1)) }}
+{{- if or (ge .BIRDMajor 3) (and (eq .BIRDMajor 2) (ge .BIRDMinor 20)) }}
   max version 1;
 {{- end }}
   remote "{{ Q .RTRServerHost }}" port {{ .RTRServerPort }};
