@@ -15,6 +15,14 @@ mkdir -p "$pkg/usr/bin" "$out"
 (cd "$root" && CGO_ENABLED=1 GOOS=linux GOARCH=$arch go build -trimpath \
   -ldflags "-s -w -X main.version=$version -X main.commit=$commit -X main.date=$date" \
   -o "$pkg/usr/bin/boxvector" .)
+# short command: bv g -t == boxvector generate --trace (bv s == status)
+ln -sf boxvector "$pkg/usr/bin/bv"
+if [ "$arch" = "$(dpkg --print-architecture)" ] && "$pkg/usr/bin/boxvector" completion bash > "$out/.bvcomp" 2>/dev/null; then
+  install -D -m 0644 "$out/.bvcomp" "$pkg/usr/share/bash-completion/completions/boxvector"
+  printf "%s\n" "complete -F __start_boxvector bv" >> "$pkg/usr/share/bash-completion/completions/boxvector"
+  ln -sf boxvector "$pkg/usr/share/bash-completion/completions/bv"
+fi
+rm -f "$out/.bvcomp"
 
 install -D -m 0644 "$root/packaging/systemd/boxvector-web.service" "$pkg/lib/systemd/system/boxvector-web.service"
 install -D -m 0644 "$root/packaging/systemd/boxvector-term.service" "$pkg/lib/systemd/system/boxvector-term.service"
