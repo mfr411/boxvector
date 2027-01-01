@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the documentation pages of boxvector.co from the repository markdown.
+"""Build the documentation pages of boxvector.id from the repository markdown.
 
 usage: build.py <repo-dir> <site-dir>
 Writes <site-dir>/docs/**/index.html. The landing page (index.html) is left alone.

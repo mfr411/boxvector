@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><a href="README.md">English</a> · <b>Bahasa Indonesia</b> · <a href="https://boxvector.co/">Website &amp; dokumentasi</a></p>
+<p align="center"><a href="README.md">English</a> · <b>Bahasa Indonesia</b> · <a href="https://boxvector.id/">Website &amp; dokumentasi</a></p>
 
 # boxvector
 

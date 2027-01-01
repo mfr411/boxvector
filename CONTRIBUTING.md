@@ -24,7 +24,7 @@ packaging/
   systemd/        service units
   examples/       default config + nginx example
 docs/             vpp.md (hand-written), cli.md + configuration.md (generated: make docs)
-site/             static site generator for boxvector.co (build.py)
+site/             static site generator for boxvector.id (build.py)
 tests/            fixtures and the BIRD version matrix
 install.sh        one-shot installer (BIRD, boxvector, optional VPP/web)
 ```

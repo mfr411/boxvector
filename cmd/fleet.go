@@ -29,7 +29,7 @@ func init() {
 	fleetCmd.PersistentFlags().StringVar(&flData, "data", "/var/lib/boxvector-fleet", "data directory (state, releases)")
 	fleetCmd.PersistentFlags().StringVar(&flAuth, "auth-file", "/etc/boxvector-fleet/users", "admin users file (user:bcrypt)")
 	fleetCmd.AddCommand(fleetPasswdCmd)
-	agentEnrollCmd.Flags().StringVar(&agURL, "url", "https://monitor.boxvector.co", "fleet server URL (https only)")
+	agentEnrollCmd.Flags().StringVar(&agURL, "url", "https://monitor.boxvector.id", "fleet server URL (https only)")
 	agentEnrollCmd.Flags().StringVar(&agToken, "token", "", "enroll token")
 	agentCmd.PersistentFlags().StringVar(&agFile, "agent-file", fleet.AgentFile, "agent identity file")
 	agentCmd.AddCommand(agentEnrollCmd, agentRunCmd)

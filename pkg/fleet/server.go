@@ -256,10 +256,10 @@ func (s *Server) apiRelease(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) installScript(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	fmt.Fprint(w, "# boxvector agent enrollment\n# usage: curl -fsSL https://monitor.boxvector.co/install.sh | sudo ENROLL_TOKEN=<token> sh\nset -e\n"+
+	fmt.Fprint(w, "# boxvector agent enrollment\n# usage: curl -fsSL https://monitor.boxvector.id/install.sh | sudo ENROLL_TOKEN=<token> sh\nset -e\n"+
 		"[ -n \"$ENROLL_TOKEN\" ] || { echo 'set ENROLL_TOKEN=<token>' >&2; exit 1; }\n"+
 		"command -v boxvector >/dev/null || { echo 'boxvector is not installed' >&2; exit 1; }\n"+
-		"boxvector agent enroll --url https://monitor.boxvector.co --token \"$ENROLL_TOKEN\"\n"+
+		"boxvector agent enroll --url https://monitor.boxvector.id --token \"$ENROLL_TOKEN\"\n"+
 		"systemctl enable --now boxvector-agent\nsystemctl --no-pager status boxvector-agent | head -4\n")
 }
 

@@ -167,7 +167,7 @@ func LoadAgent(file string) (AgentConf, error) {
 	var c AgentConf
 	b, err := os.ReadFile(file)
 	if err != nil {
-		return c, errors.New("not enrolled: run `boxvector agent enroll --url https://monitor.boxvector.co --token <token>`")
+		return c, errors.New("not enrolled: run `boxvector agent enroll --url https://monitor.boxvector.id --token <token>`")
 	}
 	return c, json.Unmarshal(b, &c)
 }
